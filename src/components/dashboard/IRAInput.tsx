@@ -37,7 +37,7 @@ import { sendMessageToIRA,
          createConversation,
  } from "@/services/api/brainApi";
 
-import type { IRAState, Message } from "./types";
+import type { IRAState, Message, IRAResponseBlock, } from "./types";
 import { usePathname } from "next/navigation";
 import {
   useWorkspace,
@@ -169,6 +169,41 @@ export default function IRAInput({
   refreshBalance,
 } = useBrainBalance();
 
+const [resetCountdown, setResetCountdown] = useState("");
+
+useEffect(() => {
+  const nextResetAt = balance?.next_reset_at;
+
+  if (!nextResetAt) {
+    setResetCountdown("");
+    return;
+  }
+
+  const updateCountdown = () => {
+    const remaining = new Date(nextResetAt).getTime() - Date.now();
+
+    if (remaining <= 0) {
+      setResetCountdown("Resetting...");
+      refreshBalance();
+      return;
+    }
+
+    const hours = Math.floor(remaining / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+
+    setResetCountdown(
+      `${hours}h ${minutes}m ${seconds}s`
+    );
+  };
+
+  updateCountdown();
+
+  const interval = setInterval(updateCountdown, 1000);
+
+  return () => clearInterval(interval);
+}, [balance?.next_reset_at, refreshBalance]);
+
 
 const brainBalanceStatus = getBrainBalanceStatus(
   balance?.total_balance ?? "0"
@@ -179,7 +214,7 @@ const showLowBrainBanner =
   Boolean(token) &&
   !brainBalanceLoading &&
   balance?.total_balance != null &&
-  brainUnits <= 5;
+  brainUnits <= 10;
 
 const criticalBrainBalance = brainUnits <= 1;
 
@@ -202,6 +237,7 @@ const brainIconClass =
   pathname === "/chat/private";
 
   const [query, setQuery] = useState("");
+  const [mobileComposerOpen, setMobileComposerOpen] = useState(false);
   const [attachments, setAttachments] =
   useState<IRAAttachment[]>([]);
 
@@ -304,10 +340,12 @@ useEffect(() => {
 
   useEffect(() => {
     const focusInput = () => {
-      if (!isSending) {
-        textareaRef.current?.focus();
-      }
-    };
+  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+
+  if (!isSending && (isDesktop || mobileComposerOpen)) {
+    textareaRef.current?.focus();
+  }
+};
 
     const timer =
       window.setTimeout(focusInput, 100);
@@ -357,7 +395,7 @@ useEffect(() => {
         handleShortcut
       );
     };
-  }, [isSending]);
+  }, [isSending, mobileComposerOpen]);
 
 
 
@@ -690,6 +728,8 @@ async function prepareAttachments(): Promise<BrainAttachment[]> {
 ) {
   return;
 }
+// Collapse the mobile composer after submission.
+setMobileComposerOpen(false);
 
   // ---------------------------------------------------
   // HOME Ã¢â€ â€™ CREATE CONVERSATION
@@ -884,12 +924,35 @@ const userMessage: Message = {
  
   // ---------------------------------------------------
   let response = "";
-  let streamingMessageId: string | null = null;
-  const controller = new AbortController();
-  streamControllerRef.current = controller;
-  let streamStarted = false;  
-  let currentVisual: Message["visual"] | null = null; // 
-  let guestVisual: Message["visual"] | undefined;
+let streamingMessageId: string | null = null;
+
+const controller = new AbortController();
+streamControllerRef.current = controller;
+
+let streamStarted = false;
+
+let currentVisual: Message["visual"] | null = null;
+let guestVisual: Message["visual"] | undefined;
+
+const textBlockId = createId();
+
+let visualBlocks: IRAResponseBlock[] = [];
+
+const buildResponseBlocks = () => ({
+  version: 2 as const,
+  blocks: [
+    ...(response
+      ? [
+          {
+            id: textBlockId,
+            type: "text" as const,
+            content: response,
+          },
+        ]
+      : []),
+    ...visualBlocks,
+  ],
+});
 
   // Smooth streaming render scheduler
 let renderFrame: number | null = null;
@@ -907,6 +970,7 @@ const scheduleStreamingRender = () => {
       role: "ira",
       content: response,
       ...(currentVisual ? { visual: currentVisual } : {}),
+      response_blocks: buildResponseBlocks(),
     });
   });
 };
@@ -925,6 +989,7 @@ const flushStreamingRender = () => {
     role: "ira",
     content: response,
     ...(currentVisual ? { visual: currentVisual } : {}),
+    response_blocks: buildResponseBlocks(),
   });
 };
   try {
@@ -953,12 +1018,21 @@ if (guestMode) {
       if (!streamingMessageId) return;
 
       currentVisual = visual;
+      const visuals = Array.isArray(visual)
+  ? visual
+  : [visual];
+
+visualBlocks = visuals.map((item) => ({
+  id: createId(),
+  type: "visual" as const,
+  visual: item,
+}));
 
       onMessage({
         id: streamingMessageId,
         role: "ira",
         content: response,
-        visual,
+        ...(currentVisual ? { visual: currentVisual } : {}),
       });
     },
 
@@ -991,6 +1065,15 @@ controller.signal
     (visual) => {
       if (!streamingMessageId) return;
       currentVisual = visual; // save it
+      const visuals = Array.isArray(visual)
+  ? visual
+  : [visual];
+
+visualBlocks = visuals.map((item) => ({
+  id: createId(),
+  type: "visual" as const,
+  visual: item,
+}));
 
       onMessage({
         id: streamingMessageId,
@@ -1126,26 +1209,81 @@ window.dispatchEvent(
       id="ira-input"
       className={
   isChatPage
-    ? "fixed inset-x-0 bottom-0 z-40 w-full bg-[var(--background)] px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:px-6 md:pb-4 md:pt-3"
+    ? `fixed inset-x-0 bottom-0 z-40 w-full ${
+  mobileComposerOpen ? "bg-[var(--background)]" : "bg-transparent"
+} px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:bg-[var(--background)] md:px-6 md:pb-4 md:pt-3`
     : "fixed inset-x-0 bottom-0 z-40 w-full bg-[var(--background)] px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:mx-auto md:px-10 md:pb-6 md:pt-3"
 }
 >
+
+  {/* MOBILE — COLLAPSED IRA COMPOSER */}
+{/* MOBILE — IRA FLOATING COMMAND DOCK */}
+{!mobileComposerOpen && (
+  <div className="relative z-50 flex justify-end px-2 pb-2 md:hidden">
+    <button
+      type="button"
+      aria-label="Ask IRA"
+      onClick={() => {
+        setMobileComposerOpen(true);
+
+        requestAnimationFrame(() => {
+          textareaRef.current?.focus();
+        });
+      }}
+      className="
+        group relative flex h-12 items-center gap-3
+        overflow-hidden rounded-full
+        border border-[#EEE3D1]/20
+        bg-gradient-to-br from-[#242321] via-[#171716] to-[#090909]
+        px-5
+        text-[#EEE3D1]
+        shadow-[0_8px_30px_rgba(0,0,0,0.45)]
+        transition-all duration-300
+        hover:border-[#EEE3D1]/40
+        active:scale-95
+      "
+    >
+      <span className="
+        absolute inset-0
+        bg-gradient-to-r
+        from-[#EEE3D1]/[0.07]
+        via-transparent
+        to-transparent
+        opacity-70
+      " />
+
+      <Brain
+        size={17}
+        strokeWidth={1.5}
+        className="relative text-[#D8C9B2]"
+      />
+
+      <span className="
+        relative text-[13px]
+        font-medium tracking-wide
+      ">
+        Ask IRA
+      </span>
+
+    </button>
+  </div>
+)}
   {/* MOBILE — SUBTLE COMPOSER EDGE FADE */}
-<div
-  aria-hidden="true"
-  className="
-    pointer-events-none
-    absolute
-    inset-x-0
-    bottom-full
-    h-20
-    bg-gradient-to-t
-    from-[var(--background)]/90
-    via-[var(--background)]/35
-    to-transparent
-    md:hidden
-  "
-/>
+{mobileComposerOpen && (
+  <div
+    aria-hidden="true"
+    className="
+      pointer-events-none
+      absolute inset-x-0 bottom-full
+      h-20
+      bg-gradient-to-t
+      from-[var(--background)]/90
+      via-[var(--background)]/35
+      to-transparent
+      md:hidden
+    "
+  />
+)}
   {guestMode && conversationStarted && !isBusy && (
   <div className="mx-auto mb-2 flex w-full max-w-3xl items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
     <p className="text-[11.5px] leading-5 text-[#EEE3D1]/40">
@@ -1160,41 +1298,40 @@ window.dispatchEvent(
     </button>
   </div>
 )}
-{showLowBrainBanner && (
-  <div className="mx-auto mb-2 flex w-full max-w-3xl items-center justify-between gap-3 rounded-xl border border-[#EEE3D1]/10 bg-[#171716] px-3.5 py-2.5">
 
-    <div className="flex min-w-0 items-center gap-2.5">
-      {criticalBrainBalance && (
-        <AlertTriangle
-          size={18}
-          className="shrink-0 text-[#EAB308]"
-        />
-      )}
 
-      <div className="min-w-0">
-        <p className="text-[12px] font-medium text-[#EEE3D1]/85">
-          {criticalBrainBalance
-            ? "Your Brain needs a recharge"
-            : "Your Brain Units are running low"}
-        </p>
+{Boolean(token) &&
+  !brainBalanceLoading &&
+  brainUnits < 5 &&
+  resetCountdown && (
+    <div className="
+      mx-auto mb-2 flex w-full max-w-3xl
+      items-center justify-between
+      rounded-xl
+      border border-[#EEE3D1]/[0.08]
+      bg-[#171716]
+      px-3.5 py-2
+    ">
+      <div className="flex items-center gap-2">
+        <span className="
+          h-1.5 w-1.5 rounded-full
+          bg-[#8A0303]
+          animate-pulse
+        " />
 
-        <p className="mt-0.5 text-[11px] leading-5 text-[#EEE3D1]/45">
-          {criticalBrainBalance
-            ? "Recharge your Brain to restore its available capacity."
-            : `${brainUnits} Brain Units remaining. Recharge to maintain your IRA capabilities.`}
-        </p>
+        <span className="text-[11px] text-[#EEE3D1]/55">
+          Free Brain capacity resets in
+        </span>
       </div>
+
+      <span className="
+        font-mono text-[11px]
+        font-medium tracking-wide
+        text-[#EEE3D1]/85
+      ">
+        {resetCountdown}
+      </span>
     </div>
-
-    <button
-      type="button"
-      onClick={() => setBrainRechargeOpen(true)}
-      className="shrink-0 rounded-full border border-[#EEE3D1]/15 px-4 py-1.5 text-[11px] text-[#EEE3D1]/75 transition hover:bg-[#EEE3D1]/[0.06]"
-    >
-      Recharge
-    </button>
-
-  </div>
 )}
         <form
         ref={attachmentMenuRef}
@@ -1221,7 +1358,9 @@ window.dispatchEvent(
 }
   md:px-5
   md:py-4
+  ${mobileComposerOpen ? "" : "max-md:hidden"}
 `}
+
       >
         {isChatPage && pastedContent && !isSending && (
           <div
@@ -1531,13 +1670,23 @@ window.dispatchEvent(
   </button>
 
   {user?.brain_tier && (
-    <span
-      className="brain-tier-premium"
-      title={`Active Brain Tier: ${user.brain_tier.replaceAll("_", " ")}`}
-    >
-      {user.brain_tier.replaceAll("_", " ")}
-    </span>
-  )}
+  <button
+    type="button"
+    aria-label="Open Brain Balance"
+    aria-expanded={brainBalanceOpen}
+    title="View Brain Balance"
+    onClick={() => setBrainBalanceOpen((current) => !current)}
+    className="
+      brain-tier-premium
+      cursor-pointer
+      transition-opacity
+      hover:opacity-75
+      active:scale-95
+    "
+  >
+    {user.brain_tier.replaceAll("_", " ")}
+  </button>
+)}
 </div>
 
    {brainBalanceOpen && (
@@ -1571,7 +1720,7 @@ window.dispatchEvent(
              Active Tier
       </p>
       <p className="mt-0.5 text-sm font-medium text-[var(--foreground)]">
-           {user?.brain_tier?.replaceAll("_", " ") ?? "FREE"}
+           {user?.brain_tier?.replaceAll("_", " ") ?? "FREE "}
      </p>
       </div>
 

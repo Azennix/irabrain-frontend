@@ -454,67 +454,107 @@ export default function IRAConversation({
                   {/* ================================================= */}
 
                   <div className="min-w-0">
+  {isUser ? (
+    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#EEE3D1] sm:text-base">
+      {message.content}
+    </p>
+  ) : (
+    <>
+      {/* V2 RESPONSE BLOCKS WITH LEGACY FALLBACK */}
 
-                    {isUser ? (
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#EEE3D1] sm:text-base">
-                        {message.content}
-                      </p>
-                    ) : (
-                      <>
+      {message.response_blocks?.version === 2 &&
+      message.response_blocks.blocks.length > 0 ? (
+        <div className="space-y-4">
+          {message.response_blocks.blocks.map((block) => {
+            if (block.type === "text") {
+              return (
+                <IRAMarkdown
+                  key={block.id}
+                  content={block.content}
+                  isStreaming={isStreamingMessage}
+                />
+              );
+            }
 
-                        <IRAMarkdown
-                          content={message.content}
-                          isStreaming={isStreamingMessage}
-                        />
+            if (block.type === "visual") {
+              return (
+                <div
+                  key={block.id}
+                  className="animate-in fade-in duration-300"
+                >
+                  <IRAVisualRenderer
+                    visual={block.visual}
+                    defaultOpen={liveIdsRef.current.has(message.id)}
+                  />
+                </div>
+              );
+            }
 
-                        {/* BRAIN RECHARGE ACTION */}
+            return null;
+          })}
+        </div>
+      ) : (
+        <>
+          {/* LEGACY TEXT */}
 
-                        {workspaceMode === "personal" &&
-                          onOpenRecharge &&
-                          (
-                            message.content.includes(
-                              "Explore your Brain Recharge options"
-                            ) ||
-                            message.content.includes(
-                              "Explore Brain Recharge options"
-                            )
-                          ) && (
-                            <button
-                              type="button"
-                              onClick={onOpenRecharge}
-                              className="
-                                mt-3 inline-flex items-center gap-2
-                                rounded-lg border border-[#EEE3D1]/15
-                                px-3 py-2 text-xs font-medium
-                                text-[#EEE3D1]/80
-                                transition-colors
-                                hover:bg-[#EEE3D1]/[0.06]
-                                hover:text-[#EEE3D1]
-                              "
-                            >
-                              Explore Brain Recharge
-                              <span aria-hidden="true">→</span>
-                            </button>
-                          )}
+          <IRAMarkdown
+            content={message.content}
+            isStreaming={isStreamingMessage}
+          />
 
-                        {/* VISUAL */}
+          {/* LEGACY VISUAL */}
 
-                        {message.visual && (
-                          <div className="mt-4 animate-in fade-in duration-300">
-                            <IRAVisualRenderer
-                              visual={message.visual}
-                              defaultOpen={liveIdsRef.current.has(
-                                message.id
-                              )}
-                            />
-                          </div>
-                        )}
+          {message.visual && (
+            <div className="mt-4 animate-in fade-in duration-300">
+              <IRAVisualRenderer
+                visual={message.visual}
+                defaultOpen={liveIdsRef.current.has(message.id)}
+              />
+            </div>
+          )}
+        </>
+      )}
 
-                      </>
-                    )}
+      {/* BRAIN RECHARGE ACTION */}
 
-                  </div>
-
+{workspaceMode === "personal" &&
+  onOpenRecharge &&
+  (
+    message.content.includes(
+      "Explore your Brain Recharge options"
+    ) ||
+    message.content.includes(
+      "Explore Brain Recharge options"
+    ) ||
+    message.content.includes(
+      "Your Brain balance isn't sufficient to complete this task."
+    )
+  ) && (
+    <button
+      type="button"
+      onClick={onOpenRecharge}
+      className="
+        mt-4 inline-flex items-center gap-2.5
+        rounded-xl
+        border border-[#8A0303]/40
+        bg-[#8A0303]/[0.10]
+        px-4 py-2.5
+        text-xs font-semibold
+        tracking-wide
+        text-[#EEE3D1]
+        transition-all duration-200
+        hover:border-[#8A0303]/70
+        hover:bg-[#8A0303]/[0.18]
+        active:scale-[0.98]
+      "
+    >
+      Recharge Brain Units
+      <span aria-hidden="true">→</span>
+    </button>
+  )}
+    </>
+  )}
+</div>
                   {/* ================================================= */}
                   {/* IRA RESPONSE FEEDBACK */}
                   {/* ================================================= */}

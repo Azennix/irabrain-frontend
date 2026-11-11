@@ -44,7 +44,7 @@ function parse(content: string) {
 
   const out: Section[] = sections.map((s, i) => {
     let body = s.lines.join("\n").trim();
-    let label = `Part ${String(i + 1).padStart(2, "0")}`;
+    let label = `Step ${String(i + 1).padStart(2, "0")}`;
     const m = /^\[([^\]\n]+)\]\s*\n?/.exec(body);
     if (m) {
       label = m[1].trim();

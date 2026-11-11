@@ -19,13 +19,39 @@ export interface MessageAttachment {
   files?: MessageFile[];
 }
 
+export interface IRAResponseTextBlock {
+  id: string;
+  type: "text";
+  content: string;
+}
+
+export interface IRAResponseVisualBlock {
+  id: string;
+  type: "visual";
+  visual: VisualPayload;
+}
+
+export type IRAResponseBlock =
+  | IRAResponseTextBlock
+  | IRAResponseVisualBlock;
+
+export interface IRAResponseBlocks {
+  version: 2;
+  blocks: IRAResponseBlock[];
+}
+
 export interface Message {
   id: string;
   role: "user" | "ira";
   content: string;
   attachment?: MessageAttachment;
   attachments?: MessageAttachment[];
-  visual?: VisualPayload | VisualPayload[]; 
+
+  // Legacy visual support
+  visual?: VisualPayload | VisualPayload[];
+
+  // V2 structured response support
+  response_blocks?: IRAResponseBlocks | null;
 }
 
 export type IRAState = 
@@ -44,13 +70,16 @@ export type VisualType =
   | "flowchart"
   | "comparison"
   | "steps"
-  | "system_architecture"
-  | "connection_graph"
   | "hierarchy"
-  | "decision_tree"
   | "cycle"
   | "timeline"
-  | "data_chart";
+  | "system_architecture"
+  | "connection_graph"
+  | "decision_tree"
+  | "data_chart"
+  | "mind_map"
+  | "blueprint"
+  | "business_model_canvas";
 
 export interface VisualNode {
   id: string;
@@ -109,7 +138,7 @@ export interface VisualPayload {
   chart?: VisualChartData;
   branches?: VisualDecisionBranch[];
   centerNodeId?: string;
-  
+  canvas?: VisualBusinessModelCanvas;
 
   metadata?: {
     complexity?: "simple" | "moderate" | "complex";
@@ -124,6 +153,18 @@ export interface VisualPayload {
   steps?: VisualStep[];
   columns?: string[];
   comparisons?: VisualComparisonItem[];
+}
+
+export interface VisualBusinessModelCanvas {
+  key_partners: string[];
+  key_activities: string[];
+  key_resources: string[];
+  value_propositions: string[];
+  customer_relationships: string[];
+  channels: string[];
+  customer_segments: string[];
+  cost_structure: string[];
+  revenue_streams: string[];
 }
 
 

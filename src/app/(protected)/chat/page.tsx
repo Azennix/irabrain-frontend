@@ -22,6 +22,7 @@ import {
 import type {
   IRAState,
   Message,
+  IRAResponseBlock,
 } from "@/components/dashboard/types";
 
 import {
@@ -176,6 +177,7 @@ export default function ChatPage() {
               mimeType: a.mime_type ?? undefined,
             })) : undefined,
             visual: message.visual_data ?? undefined,
+            response_blocks: message.response_blocks ?? null,
           }));
 
         const lastMessage =
@@ -204,8 +206,29 @@ export default function ChatPage() {
         try {
           
           const streamingMessageId = createId();
+
 let response = "";
 let responseVisual: Message["visual"] = undefined;
+
+const textBlockId = createId();
+
+let visualBlocks: IRAResponseBlock[] = [];
+
+const buildResponseBlocks = () => ({
+  version: 2 as const,
+  blocks: [
+    ...(response
+      ? [
+          {
+            id: textBlockId,
+            type: "text" as const,
+            content: response,
+          },
+        ]
+      : []),
+    ...visualBlocks,
+  ],
+});
 
 
 
@@ -226,6 +249,7 @@ response = await sendMessageToIRAStream(
       role: "ira",
       content: response,
       visual: responseVisual,
+      response_blocks: buildResponseBlocks(),
     };
 
     const exists = current.some(
@@ -246,12 +270,23 @@ response = await sendMessageToIRAStream(
   (visual) => {
   responseVisual = visual;
 
+  const visuals = Array.isArray(visual)
+    ? visual
+    : [visual];
+
+  visualBlocks = visuals.map((item) => ({
+    id: createId(),
+    type: "visual" as const,
+    visual: item,
+  }));
+
   setMessages((current) =>
     current.map((message) =>
       message.id === streamingMessageId
         ? {
             ...message,
             visual: responseVisual,
+            response_blocks: buildResponseBlocks(),
           }
         : message
     )
@@ -360,6 +395,7 @@ response = await sendMessageToIRAStream(
               mimeType: a.mime_type ?? undefined,
             })) : undefined,
             visual: message.visual_data ?? undefined,
+            response_blocks: message.response_blocks ?? null,
         }));
 
       setMessages(

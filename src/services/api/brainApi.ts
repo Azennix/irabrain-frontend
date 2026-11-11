@@ -309,6 +309,26 @@ export interface BrainAttachment {
 // =====================================================
 // CONVERSATION TYPES
 // =====================================================
+export interface IRAResponseTextBlock {
+  id: string;
+  type: "text";
+  content: string;
+}
+
+export interface IRAResponseVisualBlock {
+  id: string;
+  type: "visual";
+  visual: VisualPayload;
+}
+
+export type IRAResponseBlock =
+  | IRAResponseTextBlock
+  | IRAResponseVisualBlock;
+
+export interface IRAResponseBlocks {
+  version: 2;
+  blocks: IRAResponseBlock[];
+}
 
 export interface ConversationMessage {
   id: number;
@@ -322,7 +342,9 @@ export interface ConversationMessage {
     page_count?: number | null;
     status?: string | null;
   }> | null;
+
   visual_data?: VisualPayloadCollection | null;
+  response_blocks?: IRAResponseBlocks | null;
 }
 
 export interface ConversationSummary {
@@ -360,6 +382,8 @@ export interface BrainBalance {
   included_balance: string;
   paid_balance: string;
   total_balance: string;
+  next_reset_at: string | null;
+  reset_interval_hours: number | null;
 }
 
 export async function getBrainBalance(

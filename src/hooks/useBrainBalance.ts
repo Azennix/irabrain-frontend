@@ -8,6 +8,8 @@ export interface BrainBalanceState {
   included_balance: string;
   paid_balance: string;
   total_balance: string;
+  next_reset_at: string | null;
+  reset_interval_hours: number | null;
 }
 
 export function useBrainBalance() {
@@ -38,6 +40,8 @@ export function useBrainBalance() {
   included_balance: result.included_balance,
   paid_balance: result.paid_balance,
   total_balance: result.total_balance,
+  next_reset_at: result.next_reset_at,
+  reset_interval_hours: result.reset_interval_hours,
 });
 
     } catch (err) {

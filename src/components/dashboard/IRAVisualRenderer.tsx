@@ -211,6 +211,181 @@ function StepsList({ steps }: { steps: { title: string; description?: string }[]
     </div>
   );
 }
+/* ---------------- mind map ---------------- */
+
+function MindMapView({
+  nodes,
+  edges,
+  centerNodeId,
+}: {
+  nodes: VisualNode[];
+  edges: VisualEdge[];
+  centerNodeId?: string;
+}) {
+  const center =
+    nodes.find((node) => node.id === centerNodeId) ??
+    nodes.find((node) => !edges.some((edge) => edge.to === node.id)) ??
+    nodes[0];
+
+  const branches = nodes.filter((node) => node.id !== center?.id);
+
+  return (
+    <div className="bg-[#000000] px-4 py-8">
+      {center && (
+        <div className="mx-auto mb-7 max-w-xs rounded-2xl border border-[#8A0303]/70 bg-[#171614] p-5 text-center shadow-[0_0_30px_rgba(138,3,3,0.12)]">
+          <p className="text-base font-bold text-[#EEE3D1]">
+            {center.label}
+          </p>
+          {center.description && (
+            <p className="mt-2 text-xs text-[#EEE3D1]/60">
+              {center.description}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {branches.map((node, index) => {
+          const relation = edges.find(
+            (edge) =>
+              (edge.from === center?.id && edge.to === node.id) ||
+              (edge.to === center?.id && edge.from === node.id)
+          );
+
+          return (
+            <div
+              key={node.id}
+              className="rounded-xl border border-[#EEE3D1]/15 bg-[#171614] p-4"
+            >
+              <div className="mb-2 flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#8A0303]/60 text-xs text-[#EEE3D1]">
+                  {index + 1}
+                </span>
+                <span className="text-sm font-semibold text-[#EEE3D1]">
+                  {node.label}
+                </span>
+              </div>
+
+              {relation?.label && (
+                <p className="mb-1 text-[10px] text-[#8A0303]">
+                  {relation.label}
+                </p>
+              )}
+
+              {node.description && (
+                <p className="text-xs leading-5 text-[#EEE3D1]/55">
+                  {node.description}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- blueprint ---------------- */
+
+function BlueprintView({ nodes }: { nodes: VisualNode[] }) {
+  const layers = Array.from(
+    new Set(nodes.map((node) => node.layer || "Core Components"))
+  );
+
+  return (
+    <div className="space-y-4 bg-[#000000] p-4 sm:p-6">
+      {layers.map((layer, index) => {
+        const layerNodes = nodes.filter(
+          (node) => (node.layer || "Core Components") === layer
+        );
+
+        return (
+          <div
+            key={layer}
+            className="rounded-xl border border-[#EEE3D1]/20 bg-[#171614] p-4"
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <span className="font-mono text-xs text-[#8A0303]">
+                LAYER 0{index + 1}
+              </span>
+              <h4 className="text-sm font-semibold text-[#EEE3D1]">
+                {layer}
+              </h4>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {layerNodes.map((node) => (
+                <div
+                  key={node.id}
+                  className="rounded-lg border border-[#EEE3D1]/15 bg-black p-3"
+                >
+                  <p className="text-sm font-medium text-[#EEE3D1]">
+                    {node.label}
+                  </p>
+                  {node.description && (
+                    <p className="mt-1 text-xs text-[#EEE3D1]/50">
+                      {node.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- business model canvas ---------------- */
+
+function BusinessModelCanvasView({
+  canvas,
+}: {
+  canvas: NonNullable<VisualPayload["canvas"]>;
+}) {
+  const sections = [
+    ["Key Partners", canvas.key_partners],
+    ["Key Activities", canvas.key_activities],
+    ["Key Resources", canvas.key_resources],
+    ["Value Propositions", canvas.value_propositions],
+    ["Customer Relationships", canvas.customer_relationships],
+    ["Channels", canvas.channels],
+    ["Customer Segments", canvas.customer_segments],
+    ["Cost Structure", canvas.cost_structure],
+    ["Revenue Streams", canvas.revenue_streams],
+  ] as const;
+
+  return (
+    <div className="grid grid-cols-1 gap-2 bg-[#000000] p-3 sm:grid-cols-3 sm:p-4">
+      {sections.map(([title, items], index) => (
+        <div
+          key={title}
+          className={`min-h-28 rounded-xl border p-3 ${
+            index === 3
+              ? "border-[#8A0303]/60 bg-[#171614]"
+              : "border-[#EEE3D1]/15 bg-[#171614]"
+          }`}
+        >
+          <h4 className="mb-3 text-xs font-bold text-[#EEE3D1]">
+            {title}
+          </h4>
+
+          <ul className="space-y-2">
+            {items.map((item, itemIndex) => (
+              <li
+                key={`${title}-${itemIndex}`}
+                className="text-xs leading-5 text-[#EEE3D1]/65"
+              >
+                • {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /* ---------------- visual-specific layouts ---------------- */
 
@@ -393,6 +568,9 @@ const TYPE_LABEL: Record<string, string> = {
   cycle: "Cycle",
   timeline: "Timeline",
   data_chart: "Data chart",
+  mind_map: "Mind map",
+blueprint: "Blueprint",
+business_model_canvas: "Business model canvas",
 };
 
 const Chip = ({ children }: { children: React.ReactNode }) => (
@@ -417,14 +595,18 @@ function SingleCard({ visual, defaultOpen = false }: SingleProps) {
   const steps = visual.steps ?? [];
 
   const hasDiagram =
-    nodes.length > 0 || steps.length > 0 ||
-    !!visual.comparisons?.length || !!visual.timeline?.length || !!visual.chart;
+  nodes.length > 0 ||
+  steps.length > 0 ||
+  !!visual.comparisons?.length ||
+  !!visual.timeline?.length ||
+  !!visual.chart ||
+  !!visual.canvas;
   const bigDiagram = nodes.length > 7;
   const [expanded, setExpanded] = useState(hasDiagram && defaultOpen && !bigDiagram);
 
   if (!hasDiagram) return null;
 
-  const count = nodes.length || steps.length || visual.comparisons?.length || visual.timeline?.length || 0;
+  const count = nodes.length || steps.length || visual.comparisons?.length || visual.timeline?.length || visual.canvas ? 1 : 0;
 
   const iconMap: Record<string, React.ReactNode> = {
   concept_map: <Network size={18} strokeWidth={1.75} />,
@@ -469,11 +651,22 @@ const visualIcon = iconMap[visual.type as string] ?? (
               <IRAMarkdown content={visual.description} />
             </div>
           )}
-          {visual.type === "comparison" && visual.comparisons?.length ? (
-            <ComparisonView columns={visual.columns ?? []} comparisons={visual.comparisons} />
-          ) : visual.type === "data_chart" && visual.chart ? (
-            <ChartView chart={visual.chart} />
-          ) : visual.type === "timeline" && visual.timeline?.length ? (
+
+          {visual.type === "business_model_canvas" && visual.canvas ? (
+  <BusinessModelCanvasView canvas={visual.canvas} />
+) : visual.type === "mind_map" && nodes.length ? (
+  <MindMapView
+    nodes={nodes}
+    edges={edges}
+    centerNodeId={visual.centerNodeId}
+  />
+) : visual.type === "blueprint" && nodes.length ? (
+  <BlueprintView nodes={nodes} />
+) : visual.type === "comparison" && visual.comparisons?.length ? (
+  <ComparisonView columns={visual.columns ?? []} comparisons={visual.comparisons} />
+) : visual.type === "data_chart" && visual.chart ? (
+  <ChartView chart={visual.chart} />
+) : visual.type === "timeline" && visual.timeline?.length ? (
             <TimelineView events={visual.timeline} />
           ) : visual.type === "cycle" && nodes.length ? (
             <CycleView nodes={nodes} />
