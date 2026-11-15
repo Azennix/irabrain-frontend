@@ -362,7 +362,7 @@ export default function RegisterForm() {
           rounded-[18px]
           border
           border-[#EEE3D1]/10
-          bg-[#171716]
+          bg-[#111313]
           px-7
           py-7
           sm:px-8
@@ -595,7 +595,7 @@ export default function RegisterForm() {
                   bg-[#EEE3D1]
                   text-sm
                   font-medium
-                  text-[#171716]
+                  text-[#111313]
                   transition
                   hover:opacity-90
                   disabled:cursor-not-allowed
@@ -906,7 +906,7 @@ export default function RegisterForm() {
                 bg-[#EEE3D1]
                 text-sm
                 font-medium
-                text-[#171716]
+                text-[#111313]
                 transition
                 hover:opacity-90
                 disabled:cursor-not-allowed
@@ -1072,7 +1072,7 @@ export default function RegisterForm() {
                 bg-[#EEE3D1]
                 text-sm
                 font-medium
-                text-[#171716]
+                text-[#111313]
                 transition
                 hover:opacity-90
                 disabled:cursor-not-allowed

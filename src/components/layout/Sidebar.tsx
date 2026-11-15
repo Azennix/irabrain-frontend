@@ -1260,15 +1260,11 @@ clearCompletedConversation(
 <button
   type="button"
   onClick={openSignOutDialog}
-  className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] text-[#EEE3D1]/60 transition hover:bg-[#EEE3D1]/[0.07] hover:text-[#EEE3D1]"
+  className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] text-[#EEE3D1]/70 transition-colors hover:bg-[#180909] hover:text-[#EEE3D1]"
 >
-  <LogOut
-    size={17}
-    strokeWidth={1.5}
-    className="shrink-0 text-[#EEE3D1]/45"
-  />
+  <LogOut size={18} className="text-[#8A0303]" />
 
-  Sign out
+  <span className="text-[#8A0303]">Sign out</span>
 </button>
 
 
@@ -1467,14 +1463,18 @@ clearCompletedConversation(
             className="
               rounded-lg
               border
-              border-[var(--border)]
-              bg-[var(--surface-soft)]
+              border-[#8A0303]
+              bg-[#180909]
               px-4
               py-2.5
               text-sm
-              text-[var(--foreground)]
-              transition
-              hover:bg-[var(--surface-hover)]
+              text-[#EEE3D1]
+              transition-colors
+              hover:bg-[#260B0B]
+              hover:border-[#A10A0A]
+              focus-visible:outline-none
+              focus-visible:ring-1
+              focus-visible:ring-[#8A0303]
             "
           >
             Sign out

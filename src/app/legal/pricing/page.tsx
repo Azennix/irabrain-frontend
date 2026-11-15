@@ -40,7 +40,7 @@ export default function PricingPage() {
           options may depend on your account and the plan offered.
         </p>
 
-        <div className="mt-10 rounded-2xl border border-[#EEE3D1]/15 bg-[#171716] p-6 sm:p-8">
+        <div className="mt-10 rounded-2xl border border-[#EEE3D1]/15 bg-[#111313] p-6 sm:p-8">
           <h2 className="text-xl font-medium">Available plans</h2>
 
           <p className="mt-4 leading-7 text-[#EEE3D1]/70">

@@ -291,7 +291,7 @@ const [collapsed, setCollapsed] = useState(false);
 
   if (isShort) {
     return (
-      <div className="ira-markdown min-w-0 break-words border-l-2 border-[#8A0303] pl-5 sm:pl-6">
+      <div className="ira-markdown min-w-0 break-words border-l-[1.5px] border-[#8A0303]/60 pl-5 sm:pl-6">
   <MD>{content}</MD>
 </div>
     );

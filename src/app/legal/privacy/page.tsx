@@ -112,7 +112,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <div className="mt-12 rounded-xl border border-[#EEE3D1]/15 bg-[#171716] p-5 text-sm leading-6 text-[#EEE3D1]/60">
+        <div className="mt-12 rounded-xl border border-[#EEE3D1]/15 bg-[#111313] p-5 text-sm leading-6 text-[#EEE3D1]/60">
           Publication note: Before publishing, confirm the actual
           information collected, AI and hosting providers, payment
           processing arrangements, retention periods, user rights

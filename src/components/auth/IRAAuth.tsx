@@ -401,7 +401,7 @@ async function handleResendCode() {
             <button
               type="submit"
               disabled={isLoading}
-              className="h-12 w-full rounded-xl bg-[#EEE3D1] text-sm font-medium text-[#171716] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="h-12 w-full rounded-xl bg-[#EEE3D1] text-sm font-medium text-[#111313] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               {isLoading
                 ? "Sending..."
@@ -469,7 +469,7 @@ async function handleResendCode() {
           <button
             type="submit"
             disabled={isLoading}
-            className="h-12 w-full rounded-xl bg-[#EEE3D1] text-sm font-medium text-[#171716] transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="h-12 w-full rounded-xl bg-[#EEE3D1] text-sm font-medium text-[#111313] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {isLoading
               ? "Verifying..."

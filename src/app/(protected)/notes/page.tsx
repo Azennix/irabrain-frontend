@@ -197,7 +197,7 @@ const filteredNotes = notes.filter((note) => {
       w-full
       rounded-xl
       border border-[#EEE3D1]/10
-      bg-[#171716]
+      bg-[#111313]
       px-4
       text-sm
       text-[#EEE3D1]
@@ -241,7 +241,7 @@ const filteredNotes = notes.filter((note) => {
                 <div
                  key={note.note_id}
                     onClick={() => setEditingNote(note)}
-                 className="group cursor-pointer rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] p-5 transition hover:border-[#EEE3D1]/15"
+                 className="group cursor-pointer rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] p-5 transition hover:border-[#EEE3D1]/15"
                     >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">

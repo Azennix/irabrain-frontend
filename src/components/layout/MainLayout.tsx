@@ -1304,7 +1304,7 @@ function handleSidebarResizeEnd(
       className="absolute inset-0 bg-black/55 backdrop-blur-md"
     />
 
-    <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] px-7 py-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)]">
+    <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] px-7 py-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)]">
       <IRAAuth />
     </div>
   </div>

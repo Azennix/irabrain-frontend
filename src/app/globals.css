@@ -5,19 +5,19 @@
      IRABRAIN — CORE
   ========================================= */
 
-  --background: #121110;
+  --background: #090A0A;
   --foreground: #EEE3D1;
 
   /* SOLID SURFACES */
-  --surface: #171716;
-  --surface-soft: #171716;
-  --surface-hover: #181512;
+  --surface: #111313;
+  --surface-soft: #111313;
+  --surface-hover: #191C1C;
 
   /* BORDERS */
-  --border: rgba(238, 227, 209, 0.12);
+  --border: rgba(210, 215, 211, 0.14);
 
   /* TEXT */
-  --muted: rgba(238, 227, 209, 0.60);
+  --muted: rgba(205, 209, 204, 0.58);
 
   /* ACCENT */
   --accent: #EEE3D1;
@@ -29,17 +29,13 @@
 ========================================= */
 
 html.light {
-  --background: #EEE8DC;
-  --foreground: #171516;
-
-  --surface: #F5F0E6;
-  --surface-soft: #F0EBE1;
-  --surface-hover: #E9E2D6;
-
-  --border: rgba(23, 21, 18, 0.14);
-
-  --muted: rgba(23, 21, 18, 0.60);
-
+  --background: #090A0A;
+  --foreground: #EEE3D1;
+  --surface: #111313;
+  --surface-soft: #111313;
+  --surface-hover: #191C1C;
+  --border: rgba(210, 215, 211, 0.14);
+  --muted: rgba(205, 209, 204, 0.58);
   --accent: #EEE3D1;
 }
 
@@ -123,7 +119,7 @@ html.light body {
 * {
   scrollbar-width: thin;
   scrollbar-color:
-    rgba(238, 227, 209, 0.18)
+    rgba(190, 197, 192, 0.18)
     transparent;
 }
 
@@ -137,12 +133,12 @@ html.light body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(238, 227, 209, 0.16);
+  background: rgba(190, 197, 192, 0.15);
   border-radius: 999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(238, 227, 209, 0.24);
+  background: rgba(190, 197, 192, 0.23);
 }
 
 
@@ -291,7 +287,7 @@ body {
   z-index: -1;
 
   border-radius: inherit;
-  background: #171716;
+  background: #111313;
 
   pointer-events: none;
 }
@@ -665,7 +661,7 @@ body {
     transparent 20%,
     rgba(238, 227, 209, 0.04) 35%,
     rgba(255, 255, 255, 0.85) 48%,
-    rgba(238, 227, 209, 0.24) 54%,
+    rgba(190, 197, 192, 0.23) 54%,
     transparent 70%
   );
 
@@ -758,4 +754,203 @@ html.ira-high-contrast .ira-markdown h3 {
     animation: none;
     opacity: 0;
   }
+}
+
+
+
+/* =========================================================
+   IRABRAIN — MINIMAL OBSIDIAN
+   Product-wide plain dark UI. No glow, glass, chrome, gradients,
+   decorative shadows, or unnecessary motion.
+   Existing component layout and behaviour remain unchanged.
+========================================================= */
+
+:root {
+  color-scheme: dark;
+  --background: #090A0A;
+  --foreground: #EEE3D1;
+  --surface: #111313;
+  --surface-soft: #111313;
+  --surface-hover: #191C1C;
+  --border: rgba(210, 215, 211, 0.14);
+  --muted: rgba(205, 209, 204, 0.58);
+  --accent: #EEE3D1;
+}
+
+html,
+html.light,
+body {
+  color-scheme: dark !important;
+  background: #090A0A !important;
+  color: #EEE3D1;
+}
+
+body {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Plain, consistent controls across chat, memory, search and settings. */
+input,
+textarea,
+select,
+[role="textbox"] {
+  color: #EEE3D1;
+  background: #111313 !important;
+  border: 1px solid rgba(210, 215, 211, 0.16);
+  border-radius: 10px;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+[role="textbox"]::placeholder {
+  color: rgba(205, 209, 204, 0.48);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+[role="textbox"]:focus {
+  outline: none;
+  border-color: rgba(210, 215, 211, 0.32);
+  box-shadow: none !important;
+}
+
+/* Neutral buttons: solid fill, simple border, no bevel or glow. */
+button {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+button:not(:disabled):hover {
+  box-shadow: none !important;
+}
+
+/* Simple panels and cards. Keep existing dimensions and placement. */
+.brain-tier-card {
+  background: #111313 !important;
+  border: 1px solid rgba(210, 215, 211, 0.14) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.brain-tier-card::before,
+.brain-tier-card::after {
+  content: none !important;
+  display: none !important;
+}
+
+.brain-tier-card:hover,
+.brain-tier-card:focus-visible,
+.brain-tier-card[data-tier="BRAIN_ORION"]:hover,
+.brain-tier-card[data-tier="HIPPOCAMPUS"]:hover {
+  background: #151818 !important;
+  border-color: rgba(210, 215, 211, 0.25) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+/* Remove decorative IRA aura/orbit lighting; preserve the logo itself. */
+.ira-core-aura,
+.ira-orbit,
+.ira-orbit-outer,
+.ira-orbit-inner,
+.ira-orbit-point {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.ira-core-aura {
+  opacity: 0 !important;
+}
+
+/* Plain ivory/steel text instead of animated metallic gradients. */
+.brain-tier-premium,
+.ira-state-loading {
+  color: #EEE3D1 !important;
+  background: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+  text-shadow: none !important;
+}
+
+.ira-metallic-logo::after {
+  display: none !important;
+  animation: none !important;
+}
+
+/* The composer and search fields remain plain dark surfaces. */
+.ira-liquid-metal-composer,
+.ira-liquid-metal-composer::before,
+.ira-liquid-metal-composer::after {
+  background: #111313 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.ira-liquid-metal-composer::before,
+.ira-liquid-metal-composer::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Remove backdrop blur and decorative shadows from common overlays. */
+[role="dialog"],
+[role="menu"],
+[role="listbox"],
+[data-radix-popper-content-wrapper] > *,
+[class*="backdrop-blur"],
+[class*="shadow-"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Neutral, low-contrast scrollbars. */
+* {
+  scrollbar-color: rgba(190, 197, 192, 0.20) transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(190, 197, 192, 0.18);
+  border: 0;
+  border-radius: 8px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(190, 197, 192, 0.28);
+}
+
+/* Keep only functional micro-interactions; no visual entrance effects. */
+.ira-streaming-reveal::after {
+  display: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/*input box remove double layer*/
+.ira-input-textarea {
+  border: none !important;
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }

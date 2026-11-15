@@ -392,8 +392,8 @@ style={{
 
   background: tierColor
     ? selected
-      ? `linear-gradient(145deg, ${tierColor}20, #171716 75%)`
-      : `linear-gradient(145deg, ${tierColor}0D, #171716 85%)`
+      ? `linear-gradient(145deg, ${tierColor}20, #111313 75%)`
+      : `linear-gradient(145deg, ${tierColor}0D, #111313 85%)`
     : undefined,
 
   boxShadow: tierColor

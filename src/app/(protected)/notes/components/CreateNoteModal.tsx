@@ -106,7 +106,7 @@ if (!response.ok) {
           w-full max-w-[620px]
           rounded-2xl
           border border-[#EEE3D1]/10
-          bg-[#171716]
+          bg-[#111313]
           p-5
           shadow-2xl
           md:p-6

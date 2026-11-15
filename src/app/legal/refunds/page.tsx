@@ -98,7 +98,7 @@ export default function RefundsPage() {
           </p>
         </section>
 
-        <div className="mt-12 rounded-xl border border-[#EEE3D1]/15 bg-[#171716] p-5 text-sm leading-6 text-[#EEE3D1]/60">
+        <div className="mt-12 rounded-xl border border-[#EEE3D1]/15 bg-[#111313] p-5 text-sm leading-6 text-[#EEE3D1]/60">
           Publication note: Before accepting live payments, confirm and
           publish the actual refund eligibility rules, request deadlines,
           cancellation procedure, and any applicable processing timelines.

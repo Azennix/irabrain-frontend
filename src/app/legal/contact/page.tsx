@@ -39,7 +39,7 @@ export default function ContactPage() {
           support team using the official email address below.
         </p>
 
-        <div className="mt-10 rounded-2xl border border-[#EEE3D1]/15 bg-[#171716] p-6">
+        <div className="mt-10 rounded-2xl border border-[#EEE3D1]/15 bg-[#111313] p-6">
           <h2 className="text-lg font-medium">Email support</h2>
 
           <a

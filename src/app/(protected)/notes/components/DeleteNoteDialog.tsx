@@ -15,7 +15,7 @@ export default function DeleteNoteDialog({
 }: DeleteNoteDialogProps) {
   return (
     <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-[420px] rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] p-5 shadow-2xl">
+      <div className="w-full max-w-[420px] rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] p-5 shadow-2xl">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EEE3D1]/10">

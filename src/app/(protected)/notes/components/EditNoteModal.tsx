@@ -108,7 +108,7 @@ if (!response.ok) {
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-[620px] rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] p-5 shadow-2xl md:p-6">
+      <div className="w-full max-w-[620px] rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] p-5 shadow-2xl md:p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-[17px] font-medium text-[#EEE3D1]">
             Edit note

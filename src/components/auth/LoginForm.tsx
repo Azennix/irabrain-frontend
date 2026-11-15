@@ -175,7 +175,7 @@ export default function LoginForm() {
           rounded-[18px]
           border
           border-[#EEE3D1]/10
-          bg-[#171716]
+          bg-[#111313]
           px-7
           py-7
           sm:px-8
@@ -494,7 +494,7 @@ export default function LoginForm() {
                   bg-transparent
                   checked:border-[#EEE3D1]
                   checked:bg-[#EEE3D1]
-                  checked:shadow-[inset_0_0_0_3px_#171716]
+                  checked:shadow-[inset_0_0_0_3px_#111313]
                 "
               />
 
@@ -566,7 +566,7 @@ export default function LoginForm() {
               bg-[#EEE3D1]
               text-sm
               font-medium
-              text-[#171716]
+              text-[#111313]
               transition
               hover:opacity-90
               disabled:cursor-not-allowed

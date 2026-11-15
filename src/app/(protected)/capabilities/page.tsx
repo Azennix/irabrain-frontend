@@ -21,7 +21,7 @@ export default function CapabilitiesPage() {
 
           <Link
             href="/notes"
-            className="group block max-w-sm rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] p-5 transition hover:border-[#EEE3D1]/20 hover:bg-[#1b1916]"
+            className="group block max-w-sm rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] p-5 transition hover:border-[#EEE3D1]/20 hover:bg-[#1b1916]"
           >
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EEE3D1]/10">

@@ -1233,8 +1233,8 @@ window.dispatchEvent(
       className="
         group relative flex h-12 items-center gap-3
         overflow-hidden rounded-full
-        border border-[#EEE3D1]/20
-        bg-gradient-to-br from-[#242321] via-[#171716] to-[#090909]
+        border border-[#151516]/20
+        bg-gradient-to-br from-[#242321] via-[#111313] to-[#090909]
         px-5
         text-[#EEE3D1]
         shadow-[0_8px_30px_rgba(0,0,0,0.45)]
@@ -1309,7 +1309,7 @@ window.dispatchEvent(
       items-center justify-between
       rounded-xl
       border border-[#EEE3D1]/[0.08]
-      bg-[#171716]
+      bg-[#111313]
       px-3.5 py-2
     ">
       <div className="flex items-center gap-2">
@@ -1580,22 +1580,30 @@ window.dispatchEvent(
           rows={1}
           disabled={false}
          className="
-  min-h-[38px]
-  w-full
-  resize-none
-  overflow-hidden
-  bg-transparent
-  px-1
-  py-1.5
-  text-[15px]
-  leading-6
-  tracking-[-0.01em]
-  text-[var(--foreground)]
-  outline-none
-  placeholder:text-[var(--muted)]
-  disabled:cursor-not-allowed
-  disabled:opacity-50
-  sm:text-[16px]
+   min-h-[38px]
+   w-full
+   resize-none
+   overflow-hidden
+   !border-0
+   !border-transparent
+   !bg-transparent
+   !outline-none
+   !ring-0
+   !shadow-none
+   focus:!border-0
+   focus:!outline-none
+   focus:!ring-0
+   focus:!shadow-none
+   px-1
+   py-1.5
+   text-[15px]
+   leading-6
+   tracking-[-0.01em]
+   text-[var(--foreground)]
+   placeholder:text-[var(--muted)]
+   disabled:cursor-not-allowed
+   disabled:opacity-50
+   sm:text-[16px]
 "
 
         />
@@ -1973,7 +1981,7 @@ transition: "stroke-dashoffset 500ms ease",
       onClick={() => setLoginPopupOpen(false)}
     />
 
-    <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#EEE3D1]/10 bg-[#171716] px-7 py-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)]">
+    <div className="relative z-10 w-full max-w-[440px] overflow-hidden rounded-2xl border border-[#EEE3D1]/10 bg-[#111313] px-7 py-8 shadow-[0_30px_100px_rgba(0,0,0,0.6)]">
       {/* close button */}
       <button
         type="button"
