@@ -7,9 +7,8 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
-
 import { useEffect, useRef, useState } from "react";
-
+import IRAAttachmentCard from "@/components/IRAAttachmentCard";
 import type { InstantAck } from "@/lib/instantAck";
 import IRABrainThinking from "./IRABrainThinking";
 import type { IRAState, Message } from "./types";
@@ -17,6 +16,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { submitResponseFeedback } from "@/services/api/responseFeedbackApi";
 import IRAVisualRenderer from "./IRAVisualRenderer";
 import IRAMarkdown from "./markdown/IRAMarkdown";
+import IRAImageSearch from "./IRAImageSearch";
 
 interface IRAConversationProps {
   messages: Message[];
@@ -251,14 +251,19 @@ export default function IRAConversation({
 
       <div className="flex min-h-0 flex-1 flex-col">
 
-        <div className="relative space-y-7 pb-36 pt-6 sm:space-y-8 sm:pb-40 sm:pt-8">
-
+     <div className="relative space-y-7 pb-36 pt-24 sm:space-y-8 sm:pb-40 sm:pt-28">
           {/* ================================================= */}
           {/* MESSAGES */}
           {/* ================================================= */}
 
           {messages.map((message) => {
-            const isUser = message.role === "user";
+  const isUser = message.role === "user";
+
+  const hasImageSearch =
+    message.response_blocks?.version === 2 &&
+    message.response_blocks.blocks.some(
+      (block) => block.type === "image_search"
+    );
 
             const selectedFeedback = feedback[message.id];
 
@@ -325,13 +330,14 @@ export default function IRAConversation({
                     )}
                   </div>
 
-                  {/* ================================================= */}
+
+
+                                     {/* ================================================= */}
                   {/* MESSAGE ATTACHMENTS */}
                   {/* ================================================= */}
 
                   {(() => {
-                    const legacyFiles =
-                      message.attachment?.files ?? [];
+                    const legacyFiles = message.attachment?.files ?? [];
 
                     const messageAttachments =
                       message.attachments ??
@@ -353,98 +359,56 @@ export default function IRAConversation({
 
                     return (
                       <div className="mb-3 space-y-2">
-                        {messageAttachments.map(
-                          (attachment, index) => {
-                            const isPastedText =
-                              attachment.type === "pasted_text";
+                        {messageAttachments.map((attachment, index) => {
+                          const isPastedText =
+                            attachment.type === "pasted_text";
 
-                            const isImage =
-                              attachment.type === "image" ||
-                              attachment.mimeType?.startsWith(
-                                "image/"
-                              ) === true;
+                          const isImage =
+                            attachment.type === "image" ||
+                            attachment.mimeType?.startsWith("image/") === true;
 
+                          if (isPastedText) {
                             return (
                               <div
                                 key={`${message.id}-attachment-${index}`}
-                                className="
-                                  overflow-hidden rounded-xl
-                                  border border-[#EEE3D1]/10
-                                  bg-[#EEE3D1]/[0.045]
-                                "
+                                className="rounded-2xl border border-[#EEE3D1]/10 bg-[#161616] p-3"
                               >
-                                {isImage &&
-                                  attachment.previewUrl && (
-                                    <img
-                                      src={attachment.previewUrl}
-                                      alt={
-                                        attachment.name ??
-                                        "Attached image"
-                                      }
-                                      className="
-                                        max-h-64 w-full
-                                        bg-black/20 object-contain
-                                      "
-                                    />
-                                  )}
-
-                                <div className="flex items-center gap-3 px-3 py-2.5">
-
-                                  <div
-                                    className="
-                                      flex h-9 w-9 shrink-0 items-center
-                                      justify-center rounded-lg
-                                      bg-[#EEE3D1]/[0.06]
-                                      text-[#EEE3D1]/65
-                                    "
-                                  >
-                                    {isImage ? "🖼️" : "📄"}
-                                  </div>
-
-                                  <div className="min-w-0 flex-1">
-
-                                    <p className="truncate text-xs font-medium text-[#EEE3D1]/85">
-                                      {isPastedText
-                                        ? "Pasted content"
-                                        : attachment.name ??
-                                          "Attachment"}
-                                    </p>
-
-                                    {isPastedText ? (
-                                      <p className="mt-0.5 text-[10px] text-[#EEE3D1]/40">
-                                        {"characterCount" in
-                                          attachment &&
-                                        attachment.characterCount !==
-                                          undefined
-                                          ? `${attachment.characterCount.toLocaleString()} characters`
-                                          : "Text attachment"}
-
-                                        {"lineCount" in attachment &&
-                                          attachment.lineCount !==
-                                            undefined &&
-                                          ` · ${attachment.lineCount.toLocaleString()} lines`}
-                                      </p>
-                                    ) : attachment.size !==
-                                      undefined ? (
-                                      <p className="mt-0.5 text-[10px] text-[#EEE3D1]/40">
-                                        {attachment.size <
-                                        1024 * 1024
-                                          ? `${(
-                                              attachment.size / 1024
-                                            ).toFixed(1)} KB`
-                                          : `${(
-                                              attachment.size /
-                                              (1024 * 1024)
-                                            ).toFixed(1)} MB`}
-                                      </p>
-                                    ) : null}
-
-                                  </div>
-                                </div>
+                                <p className="text- font-medium text-[#EEE3D1]/85">
+                                  Pasted content
+                                </p>
+                                <p className="mt-1 text- text-[#EEE3D1]/40">
+                                  {"characterCount" in attachment &&
+                                  attachment.characterCount !== undefined
+                                    ? `${attachment.characterCount.toLocaleString()} characters`
+                                    : "Text attachment"}
+                                  {"lineCount" in attachment &&
+                                    attachment.lineCount !== undefined &&
+                                    ` · ${attachment.lineCount.toLocaleString()} lines`}
+                                </p>
                               </div>
                             );
                           }
-                        )}
+
+                          if (isImage && attachment.previewUrl) {
+                            return (
+                              <img
+                                key={`${message.id}-attachment-${index}`}
+                                src={attachment.previewUrl}
+                                alt={attachment.name ?? "Attached image"}
+                                className="max-h-64 w-full max-w- rounded-2xl bg-black/20 object-contain"
+                              />
+                            );
+                          }
+
+                          return (
+                            <IRAAttachmentCard
+                              key={`${message.id}-attachment-${index}`}
+                              name={attachment.name ?? "File"}
+                              size={attachment.size}
+                              previewUrl={attachment.previewUrl}
+                            />
+                          );
+                        })}
                       </div>
                     );
                   })()}
@@ -467,14 +431,21 @@ export default function IRAConversation({
         <div className="space-y-4">
           {message.response_blocks.blocks.map((block) => {
             if (block.type === "text") {
-              return (
-                <IRAMarkdown
-                  key={block.id}
-                  content={block.content}
-                  isStreaming={isStreamingMessage}
-                />
-              );
-            }
+  return (
+    <IRAMarkdown
+      key={block.id}
+      content={
+        hasImageSearch
+          ? block.content.replace(
+              /!\[[^\]]*\]\([^)]+\)/g,
+              ""
+            )
+          : block.content
+      }
+      isStreaming={isStreamingMessage}
+    />
+  );
+}
 
             if (block.type === "visual") {
               return (
@@ -489,6 +460,16 @@ export default function IRAConversation({
                 </div>
               );
             }
+            if (block.type === "image_search") {
+  return (
+    <div
+      key={block.id}
+      className="animate-in fade-in duration-300"
+    >
+      <IRAImageSearch imageSearch={block.imageSearch} />
+    </div>
+  );
+}
 
             return null;
           })}
@@ -719,35 +700,7 @@ export default function IRAConversation({
             );
           })}
 
-          {/* ================================================= */}
-          {/* PREPARING VISUAL */}
-          {/* ================================================= */}
-
-          {isSending &&
-            textIdle &&
-            (() => {
-              const last = messages[messages.length - 1];
-
-              if (
-                !last ||
-                last.role === "user" ||
-                last.visual
-              ) {
-                return null;
-              }
-
-              return (
-                <div className="flex animate-in items-center gap-2 pl-0.5 fade-in duration-300">
-
-  <span className="ira-state-dot ira-state-dot-2" />
-
-  <span className="ira-state-loading text-[12.5px] font-medium tracking-wide">
-    Preparing related visual…
-  </span>
-
-</div>
-              );
-            })()}
+          
 
           {/* ================================================= */}
           {/* IRA THINKING */}

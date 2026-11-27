@@ -431,29 +431,37 @@ useEffect(() => {
 
 
   useEffect(() => {
-  return subscribePendingConversations(() => {
-    if (!token) {
-      return;
+  if (!token) return;
+
+  const accessToken = token;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let inFlight = false;
+
+  async function refresh() {
+    if (inFlight) return;
+    inFlight = true;
+
+    try {
+      const data = await getConversations(accessToken);
+      setConversations(data);
+    } catch (error) {
+      console.error("Failed to refresh conversations:", error);
+    } finally {
+      inFlight = false;
     }
+  }
 
-    const accessToken = token;
+  const unsubscribe = subscribePendingConversations(() => {
+    setPendingVersion((v) => v + 1); // re-render for pending/completed dots
 
-    async function refreshConversations() {
-      try {
-        const data =
-          await getConversations(accessToken);
-
-        setConversations(data);
-      } catch (error) {
-        console.error(
-          "Failed to refresh conversations:",
-          error
-        );
-      }
-    }
-
-    refreshConversations();
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(refresh, 600); // debounce
   });
+
+  return () => {
+    unsubscribe();
+    if (timer) clearTimeout(timer);
+  };
 }, [token]);
 
   const visibleConversations =
@@ -1103,8 +1111,10 @@ clearCompletedConversation(
     left-0
     right-0
     z-20
-    px-4
-    pb-5
+    px-3
+    pb-3
+    max-md:px-3
+    max-md:pb-3
 "
 >
   {/* ===================================================
@@ -1296,12 +1306,12 @@ clearCompletedConversation(
 
     aria-label="Open account menu"
     aria-expanded={profileOpen}
-    className="
+      className="
       flex
       w-full
       items-center
       gap-3
-      rounded-xl
+      rounded-[24px]
       border
       border-[var(--border)]
       bg-[var(--surface)]
@@ -1317,8 +1327,8 @@ clearCompletedConversation(
     <div
       className="
         flex
-        h-9
-        w-9
+        h-10
+        w-10
         shrink-0
         items-center
         justify-center

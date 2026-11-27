@@ -31,9 +31,31 @@ export interface IRAResponseVisualBlock {
   visual: VisualPayload;
 }
 
+export interface IRAResponseImageSearchBlock {
+  id: string;
+  type: "image_search";
+  imageSearch: {
+    query: string;
+    images: {
+      title: string;
+      image_url: string;
+      thumbnail_url: string;
+      source_url: string;
+      source_name: string;
+      width?: number | null;
+      height?: number | null;
+      provider?: string;
+    }[];
+    total_results?: number;
+    provider?: string;
+    metadata?: Record<string, unknown> | null;
+  };
+}
+
 export type IRAResponseBlock =
   | IRAResponseTextBlock
-  | IRAResponseVisualBlock;
+  | IRAResponseVisualBlock
+  | IRAResponseImageSearchBlock;
 
 export interface IRAResponseBlocks {
   version: 2;
@@ -64,7 +86,8 @@ export type IRAState =
   | "translating"
   | "reasoning"
   | "visualizing"
-  | "composing";
+  | "composing"
+  | "understanding_image";
 export type VisualType =
   | "concept_map"
   | "flowchart"

@@ -118,7 +118,7 @@ export function updatePendingConversationState(
     }
   );
 
-  notify();
+  
 }
 
 export function getPendingConversation(

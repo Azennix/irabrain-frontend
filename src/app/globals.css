@@ -870,17 +870,6 @@ button:not(:disabled):hover {
   opacity: 0 !important;
 }
 
-/* Plain ivory/steel text instead of animated metallic gradients. */
-.brain-tier-premium,
-.ira-state-loading {
-  color: #EEE3D1 !important;
-  background: none !important;
-  background-clip: border-box !important;
-  -webkit-background-clip: border-box !important;
-  -webkit-text-fill-color: currentColor !important;
-  animation: none !important;
-  text-shadow: none !important;
-}
 
 .ira-metallic-logo::after {
   display: none !important;
@@ -953,4 +942,43 @@ button:not(:disabled):hover {
   background: transparent !important;
   outline: none !important;
   box-shadow: none !important;
+}
+
+
+/* =========================================
+   IRABRAIN — THINKING TEXT METALLIC SWEEP
+========================================= */
+
+.ira-thinking-text {
+  display: inline;
+  color: #EEE3D1 !important;
+
+  background: linear-gradient(
+    110deg,
+    #a5a5a5 0%,
+    #d6d6d6 20%,
+    #ffffff 42%,
+    #b5b5b5 55%,
+    #eeeeee 72%,
+    #a5a5a5 100%
+  );
+
+  background-size: 300% 100%;
+  background-position: 100% 50%;
+
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+
+  animation: ira-thinking-metallic 3.5s linear infinite !important;
+}
+
+@keyframes ira-thinking-metallic {
+  from {
+    background-position: 100% 50%;
+  }
+
+  to {
+    background-position: -200% 50%;
+  }
 }

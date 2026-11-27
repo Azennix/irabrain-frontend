@@ -1,5 +1,23 @@
 import type { VisualPayload } from "@/components/dashboard/types";
 type VisualPayloadCollection = VisualPayload | VisualPayload[];
+export interface ImageSearchResultItem {
+  title: string;
+  image_url: string;
+  thumbnail_url: string;
+  source_url: string;
+  source_name: string;
+  width?: number | null;
+  height?: number | null;
+  provider?: string;
+}
+
+export interface ImageSearchPayload {
+  query: string;
+  images: ImageSearchResultItem[];
+  total_results?: number;
+  provider?: string;
+  metadata?: Record<string, unknown> | null;
+}
 import type { IRAState } from "@/components/dashboard/types";
 
 const API_BASE_URL =
@@ -64,6 +82,7 @@ export async function sendGuestMessageToIRAStream(
   onState?: (state: IRAState) => void,
   onTextComplete?: () => void,
   signal?: AbortSignal
+  
 ): Promise<GuestChatResponse> {
   const response = await fetch(
     `${API_BASE_URL}/brain/guest/chat/stream`,
@@ -341,6 +360,7 @@ export interface ConversationMessage {
     mime_type?: string | null;
     page_count?: number | null;
     status?: string | null;
+    thumbnail?: string | null;
   }> | null;
 
   visual_data?: VisualPayloadCollection | null;
@@ -409,6 +429,31 @@ export async function getBrainBalance(
 }
 
 
+function toRequestAttachment(a: BrainAttachment): BrainAttachment | null {
+  // Pasted text
+  if (a.type === "pasted_text" && typeof a.content === "string" && a.content) {
+    return { type: "pasted_text", content: a.content };
+  }
+
+  // Any file or image that carries base64 data becomes a file_upload
+  if (typeof a.data === "string" && a.data && a.name) {
+    return {
+      type: "file_upload",
+      name: a.name,
+      data: a.data,
+      mime_type: a.mime_type ?? null,
+    };
+  }
+
+  return null;
+}
+
+function buildRequestAttachments(list?: BrainAttachment[]): BrainAttachment[] {
+  return (list ?? [])
+    .map(toRequestAttachment)
+    .filter((a): a is BrainAttachment => a !== null);
+}
+
 // =====================================================
 // SEND MESSAGE
 // =====================================================
@@ -436,7 +481,7 @@ export async function sendMessageToIRA(
         query,
         conversation_id: conversationId ?? null,
         project_id: projectId ?? null,
-        attachments: attachments ?? [],
+        attachments: buildRequestAttachments(attachments),
         workspace_mode: workspaceMode,
         session_id: sessionId,
       }),
@@ -579,7 +624,8 @@ export async function sendMessageToIRAStream(
   onVisual?: (visual: VisualPayloadCollection) => void,
   onState?: (state: IRAState) => void,
   onTextComplete?: () => void,
-   signal?: AbortSignal
+  signal?: AbortSignal,
+  onImages?: (payload: ImageSearchPayload) => void,
 ): Promise<string> {
   const response = await fetch(
     `${API_BASE_URL}/brain/chat/stream`,
@@ -594,7 +640,7 @@ export async function sendMessageToIRAStream(
         query,
         conversation_id: conversationId ?? null,
         project_id: projectId ?? null,
-        attachments: attachments ?? [],
+        attachments: buildRequestAttachments(attachments),
         workspace_mode: workspaceMode,
         session_id: sessionId,
       }),
@@ -695,7 +741,28 @@ export async function sendMessageToIRAStream(
       success?: unknown;
       message?: unknown;
       visual?: unknown;
+      images?: unknown;
+
     };
+
+    if (eventName === "images") {
+  const candidate = payload.images;
+
+  if (
+    typeof candidate === "object" &&
+    candidate !== null &&
+    !Array.isArray(candidate) &&
+    "query" in candidate &&
+    "images" in candidate &&
+    Array.isArray(candidate.images)
+  ) {
+    onImages?.(candidate as ImageSearchPayload);
+  } else {
+    console.warn("[IRA IMAGE SEARCH] Ignoring invalid image payload.");
+  }
+
+  return;
+}
 
 
     if (eventName === "visual") {

@@ -67,62 +67,46 @@ function getTimeContext(date: Date): GreetingContext {
 
 const GREETINGS: Record<TimePeriod, GreetingOption[]> = {
   earlyMorning: [
-    { message: (name) => `A new day, ${name}.` },
     { message: (name) => `Good morning, ${name}.` },
-    { message: (name) => `Start with intention, ${name}.` },
-    { message: (name) => `What will you build today, ${name}?` },
-    { message: (name) => `A fresh beginning, ${name}.` },
-    { message: (name) => `Your next chapter starts here, ${name}.` },
+    { message: (name) => `A new day, ${name}.` },
+    { message: (name) => `Let's begin, ${name}.` },
+    { message: (name) => `Ready to build, ${name}?` },
   ],
 
   morning: [
     { message: (name) => `Good morning, ${name}.` },
-    { message: (name) => `Ready for what's next, ${name}?` },
-    { message: (name) => `Let's make today count, ${name}.` },
-    { message: (name) => `What are we building today, ${name}?` },
-    { message: (name) => `One step forward, ${name}.` },
-    { message: (name) => `Good to see you, ${name}.` },
-    { message: (name) => `Your next idea starts here, ${name}.` },
-    { message: (name) => `Let's turn a thought into progress, ${name}.` },
+    { message: (name) => `What's the plan, ${name}?` },
+    { message: (name) => `Let's make it happen, ${name}.` },
+    { message: (name) => `Ready when you are, ${name}.` },
+    { message: (name) => `What are we building, ${name}?` },
   ],
 
   afternoon: [
     { message: (name) => `Good afternoon, ${name}.` },
-    { message: (name) => `What's next on your mind, ${name}?` },
-    { message: (name) => `Let's keep the momentum, ${name}.` },
-    { message: (name) => `What can we move forward, ${name}?` },
-    { message: (name) => `Back to building, ${name}?` },
-    { message: (name) => `Every step adds up, ${name}.` },
-    { message: (name) => `Let's make your next move count, ${name}.` },
-    { message: (name) => `A good time for a new perspective, ${name}.` },
+    { message: (name) => `What's next, ${name}?` },
+    { message: (name) => `Let's keep moving, ${name}.` },
+    { message: (name) => `What can I help you solve, ${name}?` },
   ],
 
   evening: [
     { message: (name) => `Good evening, ${name}.` },
-    { message: (name) => `What are we working toward, ${name}?` },
-    { message: (name) => `Let's give your next idea some shape, ${name}.` },
-    { message: (name) => `Still room to make progress, ${name}.` },
-    { message: (name) => `What would you like to figure out, ${name}?` },
-    { message: (name) => `Let's bring some clarity to your ideas, ${name}.` },
-    { message: (name) => `Your next breakthrough starts with a question, ${name}.` },
+    { message: (name) => `What's on your mind, ${name}?` },
+    { message: (name) => `Let's figure it out, ${name}.` },
+    { message: (name) => `What's next for you, ${name}?` },
   ],
 
   night: [
     { message: (name) => `Good evening, ${name}.` },
-    { message: (name) => `What are you thinking about tonight, ${name}?` },
-    { message: (name) => `Let's explore that idea, ${name}.` },
-    { message: (name) => `One clear thought can change your direction, ${name}.` },
-    { message: (name) => `What's worth figuring out tonight, ${name}?` },
-    { message: (name) => `Big ideas begin with good questions, ${name}.` },
+    { message: (name) => `What are we exploring, ${name}?` },
+    { message: (name) => `I'm here, ${name}. What's on your mind?` },
+    { message: (name) => `Let's think it through, ${name}.` },
   ],
 
   lateNight: [
-    { message: (name) => `Still exploring ideas, ${name}?` },
-    { message: (name) => `What's on your mind tonight, ${name}?` },
-    { message: (name) => `A quiet moment to think, ${name}.` },
-    { message: (name) => `Let's capture that idea, ${name}.` },
-    { message: (name) => `What would you like to understand, ${name}?` },
-    { message: (name) => `Ideas can wait; rest matters too, ${name}.` },
+    { message: (name) => `Still awake, ${name}?` },
+    { message: (name) => `What's on your mind, ${name}?` },
+    { message: (name) => `An idea keeping you up, ${name}?` },
+    { message: (name) => `I'm here, ${name}.` },
   ],
 };
 

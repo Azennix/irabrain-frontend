@@ -9,35 +9,17 @@ interface Props {
 }
 
 const stateLabels: Record<IRAState, string> = {
-  analyzing:
-    "IRA is carefully analyzing your request to understand what you're looking for...",
-
-  retrieving:
-    "IRA is recalling relevant memories and context to make this response more useful for you...",
-
-  memorizing:
-    "IRA is organizing relevant information and context for your request...",
-
-  tool_checking:
-    "IRA is identifying the most suitable tools and approach for your request...",
-
-  tool_executing:
-    "IRA is working through the necessary steps to complete your request...",
-
-  routing:
-    "IRA is selecting the appropriate intelligence and capabilities for your request...",
-
-  translating:
-    "IRA is understanding your language and preparing a response in the right communication style...",
-
-  reasoning:
-    "IRA is thinking through your request carefully, evaluating the details and working towards the best possible response...",
-
-  visualizing:
-    "IRA is preparing relevant visual elements to make the explanation easier to understand...",
-
-  composing:
-    "IRA is putting everything together to prepare a clear, thoughtful and helpful response for you...",
+  analyzing: "Analyzing your request...",
+  retrieving: "Gathering relevant context...",
+  memorizing: "Organizing Memorized information...",
+  tool_checking: "Finding the right tools...",
+  tool_executing: "Working on your request...",
+  routing: "Choosing the best approach...",
+  translating: "Understanding your language...",
+  reasoning: "Thinking it through...",
+  visualizing: "Preparing your visuals...",
+  composing: "Putting your answer together...",
+  understanding_image: "Understanding the image...",
 };
 
 export default function IRABrainThinking({
@@ -88,7 +70,7 @@ export default function IRABrainThinking({
         <div className="min-w-0 max-w-[min(75vw,620px)]">
           <span
             key={state}
-            className="ira-state-label ira-state-loading block !whitespace-normal !overflow-visible !text-clip break-words text-sm leading-7 text-[#EEE3D1]/75"
+            className="ira-state-label ira-state-loading block !whitespace-normal !overflow-visible !text-clip break-words text-[15px] leading-7 text-[#EEE3D1]/90 sm:text-base"
           >
             {stateLabels[state]}
           </span>

@@ -11,12 +11,12 @@ import {
   FileText,
   Brain,
   Paperclip,
-  
+  Camera,
   Folder,
   
   
 } from "lucide-react";
-
+import IRAAttachmentCard from "@/components/IRAAttachmentCard";
 import {
   ChangeEvent,
   ClipboardEvent,
@@ -89,23 +89,18 @@ function createId(): string {
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-
     reader.onload = () => {
       if (typeof reader.result !== "string") {
         reject(new Error("Failed to read attachment."));
         return;
       }
-
-      resolve(reader.result);
+      // ✅ data:...;base64, prefix thesesi only base64 pampistham
+      const parts = reader.result.split(",");
+      resolve(parts.length > 1 ? parts[1] : reader.result);
     };
-
     reader.onerror = () => {
-      reject(
-        reader.error ??
-          new Error(`Failed to read ${file.name}.`)
-      );
+      reject(reader.error ?? new Error(`Failed to read ${file.name}.`));
     };
-
     reader.readAsDataURL(file);
   });
 }
@@ -162,6 +157,8 @@ export default function IRAInput({
   onAck,
 }: IRAInputProps) {
   const { token, user, updateUser } = useAuth();
+
+  
   
   const {
   balance,
@@ -252,6 +249,13 @@ const imageInputRef =
 
 const fileInputRef =
   useRef<HTMLInputElement>(null);
+
+const cameraInputRef =
+  useRef<HTMLInputElement>(null);
+  // ✅ REAL CAMERA - ivi add chey
+const [showCamera, setShowCamera] = useState(false);
+const videoRef = useRef<HTMLVideoElement>(null);
+const cameraStreamRef = useRef<MediaStream | null>(null);
   const [isSending, setIsSending] = useState(false);
   const isBusy = isSending || isProcessing;
   const streamControllerRef = useRef<AbortController | null>(null);
@@ -264,7 +268,25 @@ const fileInputRef =
   const [brainRechargeOpen, setBrainRechargeOpen] =
   useState(false);
   const [loginPopupOpen, setLoginPopupOpen] = useState(false);
-  const attachmentMenuRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+  if (loginPopupOpen) return;
+
+  if (!token) {
+    const storedToken =
+      localStorage.getItem("token") ||
+      localStorage.getItem("ira_token") ||
+      localStorage.getItem("auth_token") ||
+      localStorage.getItem("access_token");
+
+    if (storedToken) {
+      if (sessionStorage.getItem("ira_login_reloaded")) return;
+     sessionStorage.setItem("ira_login_reloaded", "1");
+      window.location.reload();
+    }
+  }
+}, [loginPopupOpen, token]);
+
+const attachmentMenuRef = useRef<HTMLFormElement>(null);
  const [highContrast, setHighContrast] = useState(false);
 
 useEffect(() => {
@@ -555,7 +577,19 @@ useEffect(() => {
   // =====================================================
 
   
+  function clearComposer() {
+    setQuery("");
+    setPastedContent(null);
+    setAttachments([]);
+    setAttachmentError(null);
 
+    requestAnimationFrame(() => {
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.overflowY = "hidden";
+      }
+    });
+  }
   // =====================================================
   // REMOVE PASTE / ATTACHMENT
   // =====================================================
@@ -583,9 +617,12 @@ const IMAGE_TYPES = new Set([
 ]);
 
 const DOCUMENT_EXTENSIONS = new Set([
-  "pdf", "txt", "docx", "csv", "xlsx",
-  "py", "js", "ts", "jsx", "tsx",
-  "html", "css", "json", "sql", "md",
+  "pdf", "docx", "xlsx", "xlsm", "pptx",
+  "txt", "md", "markdown", "csv", "tsv", "json", "jsonl", "xml",
+  "yaml", "yml", "toml", "ini", "cfg", "log", "rst", "tex",
+  "py", "js", "mjs", "ts", "jsx", "tsx", "html", "htm", "css", "scss",
+  "sql", "sh", "bat", "ps1", "java", "kt", "c", "h", "cpp", "hpp",
+  "cs", "go", "rs", "rb", "php", "swift", "r", "dart", "vue", "svelte",
 ]);
 
 function addAttachments(
@@ -622,12 +659,10 @@ function addAttachments(
       continue;
     }
 
-    accepted.push({
+        accepted.push({
       id: createId(),
       file,
-      previewUrl: isImage
-        ? URL.createObjectURL(file)
-        : undefined,
+      previewUrl: URL.createObjectURL(file),
     });
   }
 
@@ -661,6 +696,71 @@ function addAttachments(
 
   setAttachmentMenuOpen(false);
 }
+// ✅ REAL CAMERA OPEN
+async function openCamera() {
+  setAttachmentMenuOpen(false);
+  setShowCamera(true);
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false,
+    });
+    cameraStreamRef.current = stream;
+
+    // video tag ready ayyaka stream attach chey
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play();
+      }
+    }, 100);
+  } catch (err) {
+    console.error("Camera failed:", err);
+    setShowCamera(false);
+    setAttachmentError("Camera permission ivvu bro, lekapothe photo theeyalem.");
+  }
+}
+
+function closeCamera() {
+  cameraStreamRef.current?.getTracks().forEach((t) => t.stop());
+  cameraStreamRef.current = null;
+  setShowCamera(false);
+}
+
+// ✅ PHOTO CLICK CHESI ATTACHMENT LO PETTU
+async function capturePhoto() {
+  const video = videoRef.current;
+  if (!video) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.drawImage(video, 0, 0);
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+
+    const file = new File([blob], `camera-${Date.now()}.jpg`, {
+      type: "image/jpeg",
+    });
+
+    // ✅ Gallery pic tho same - addAttachments la ne add chestham
+    setAttachments((current) => [
+      ...current,
+      {
+        id: createId(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+      },
+    ]);
+
+    closeCamera();
+  }, "image/jpeg", 0.9);
+}
 
 function removeAttachment(id: string) {
   setAttachments((current) => {
@@ -681,12 +781,20 @@ function removeAttachment(id: string) {
 async function prepareAttachments(): Promise<BrainAttachment[]> {
   const fileAttachments: BrainAttachment[] =
     await Promise.all(
-      attachments.map(async ({ file }) => ({
-        type: "file_upload",
-        name: file.name,
-        data: await fileToBase64(file),
-        mime_type: file.type || null,
-      }))
+      attachments.map(async ({ file }) => {
+        const base64 = await fileToBase64(file);
+        const isImage = file.type.startsWith("image/");
+
+        return {
+          // ✅ Backend ki artham ayye type
+          type: isImage ? "image" : "document",
+          name: file.name,
+          mime_type: file.type || null,
+          // ✅ Backend okkasaari `content` chusthadhi, okkasaari `data` chusthadhi
+          content: base64,
+          data: base64,
+        } as BrainAttachment;
+      })
     );
 
   const pastedTextAttachment: BrainAttachment[] =
@@ -740,13 +848,18 @@ setMobileComposerOpen(false);
     trimmedQuery &&
     onStartConversation
   ) {
-    setQuery("");
-    setPastedContent(null);
+      clearComposer();
 
     setIsSending(true);
     onSendingChange(true);
     onStateChange("analyzing");
 
+// ✅ userMessage lekunda - attachments matrame save chestham
+const preparedAttachments = await prepareAttachments();
+sessionStorage.setItem(
+  "ira_pending_attachments",
+  JSON.stringify(preparedAttachments)
+);
     onStartConversation(trimmedQuery);
 
     return;
@@ -819,8 +932,7 @@ setPendingConversation(
       );
 
 
-      setQuery("");
-      setPastedContent(null);
+            clearComposer();
 
       setIsSending(true);
       onSendingChange(true);
@@ -880,14 +992,39 @@ const userMessage: Message = {
 
   onMessage(userMessage);
   onEditComplete?.();
+  clearComposer();
 
   if (conversationId) {
+    const preparedForPending = await prepareAttachments();
     setPendingConversation(
       conversationId,
       userMessage,
-      "analyzing"
+      "analyzing",
+      preparedForPending
     );
   }
+
+    onMessage(userMessage);
+  onEditComplete?.();
+  clearComposer();
+
+  if (conversationId) {
+    const preparedForPending = await prepareAttachments();
+    
+  }
+    
+  onAck?.(getInstantAck(trimmedQuery));
+
+  setQuery("");
+
+  requestAnimationFrame(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height =
+        "auto";
+      textareaRef.current.style.overflowY =
+        "hidden";
+    }
+  });
     
   onAck?.(getInstantAck(trimmedQuery));
 
@@ -937,6 +1074,7 @@ let guestVisual: Message["visual"] | undefined;
 const textBlockId = createId();
 
 let visualBlocks: IRAResponseBlock[] = [];
+let imageSearchBlocks: IRAResponseBlock[] = [];
 
 const buildResponseBlocks = () => ({
   version: 2 as const,
@@ -951,6 +1089,7 @@ const buildResponseBlocks = () => ({
         ]
       : []),
     ...visualBlocks,
+    ...imageSearchBlocks,
   ],
 });
 
@@ -1090,7 +1229,20 @@ visualBlocks = visuals.map((item) => ({
     
   },
   undefined,
-controller.signal
+controller.signal,
+(payload) => {
+  if (!streamingMessageId) return;
+
+  imageSearchBlocks = [
+    {
+      id: createId(),
+      type: "image_search",
+      imageSearch: payload,
+    },
+  ];
+
+  scheduleStreamingRender();
+}
   
 
 );
@@ -1176,17 +1328,7 @@ window.dispatchEvent(
   if (streamControllerRef.current === controller) {
   streamControllerRef.current = null;
 }
-    setPastedContent(null);
-    
-    // ATTACHMENT_CHIP_CLEANUP_V3: clear submitted files from composer.
-    setAttachments([]);
-    // ATTACHMENT_CHIP_CLEANUP_V2: clear composer attachments after submission.
-    setAttachments((current) => {
-      current.forEach((item) => {
-        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
-      });
-      return [];
-    });
+  
 
     if (conversationId) {
       clearPendingConversation(
@@ -1209,12 +1351,20 @@ window.dispatchEvent(
       id="ira-input"
       className={
   isChatPage
-    ? `fixed inset-x-0 bottom-0 z-40 w-full ${
-  mobileComposerOpen ? "bg-[var(--background)]" : "bg-transparent"
-} px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:bg-[var(--background)] md:px-6 md:pb-4 md:pt-3`
+    ? `fixed inset-x-0 bottom-0 z-40 w-full bg-transparent px-3 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2 md:static md:bg-[var(--background)] md:px-6 md:pb-4 md:pt-3`
     : "fixed inset-x-0 bottom-0 z-40 w-full bg-[var(--background)] px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:mx-auto md:px-10 md:pb-6 md:pt-3"
 }
 >
+  {isChatPage && (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 -z-10 md:hidden"
+    style={{
+      background:
+        "linear-gradient(to bottom, transparent 80%, color-mix(in srgb, var(--background) 65%, transparent) 40%, color-mix(in srgb, var(--background) 80%, transparent) 100%)",
+    }}
+  />
+)}
 
   {/* MOBILE — COLLAPSED IRA COMPOSER */}
 {/* MOBILE — IRA FLOATING COMMAND DOCK */}
@@ -1232,7 +1382,7 @@ window.dispatchEvent(
       }}
       className="
         group relative flex h-12 items-center gap-3
-        overflow-hidden rounded-full
+        overflow-hidden rounded-xl
         border border-[#151516]/20
         bg-gradient-to-br from-[#242321] via-[#111313] to-[#090909]
         px-5
@@ -1269,21 +1419,7 @@ window.dispatchEvent(
   </div>
 )}
   {/* MOBILE — SUBTLE COMPOSER EDGE FADE */}
-{mobileComposerOpen && (
-  <div
-    aria-hidden="true"
-    className="
-      pointer-events-none
-      absolute inset-x-0 bottom-full
-      h-20
-      bg-gradient-to-t
-      from-[var(--background)]/90
-      via-[var(--background)]/35
-      to-transparent
-      md:hidden
-    "
-  />
-)}
+
   {guestMode && conversationStarted && !isBusy && (
   <div className="mx-auto mb-2 flex w-full max-w-3xl items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
     <p className="text-[11.5px] leading-5 text-[#EEE3D1]/40">
@@ -1333,36 +1469,40 @@ window.dispatchEvent(
       </span>
     </div>
 )}
+
         <form
+
+        
         ref={attachmentMenuRef}
   onSubmit={handleSubmit}
   className={`
   relative
+  isolate
   mx-auto
   flex
   w-full
   flex-col
-  rounded-2xl
+  rounded-[24px]
   border
   border-[var(--border)]
   bg-[var(--surface)]
-  px-4
-  py-3
+  px-3
+  py-2
   transition-colors
   duration-200
   focus-within:border-[rgba(238,227,209,0.18)]
   ${
-  isChatPage
-    ? "max-w-3xl"
-    : "max-w-[800px] min-h-[120px]"
-}
-  md:px-5
-  md:py-4
+    isChatPage
+      ? "max-w-3xl"
+      : "max-w-[800px]"
+  }
+  md:px-4
+  md:py-2.5
   ${mobileComposerOpen ? "" : "max-md:hidden"}
 `}
 
       >
-        {isChatPage && pastedContent && !isSending && (
+      {isChatPage && pastedContent && !isSending && (
           <div
             className="
               mb-2.5
@@ -1453,6 +1593,28 @@ window.dispatchEvent(
       </span>
     </button>
 
+    <button
+  type="button"
+  onClick={openCamera}
+  className="
+    flex w-full items-center gap-3
+    rounded-xl px-3 py-3
+    text-left transition
+    hover:bg-[var(--surface-hover)]
+  "
+>
+  <Camera size={21} strokeWidth={1.5} />
+
+  <span>
+    <span className="block text-sm text-[var(--foreground)]">
+      Take Image
+    </span>
+    <span className="mt-1 block text-xs text-[var(--muted)]">
+      Camera Image Anaylizer
+    </span>
+  </span>
+</button>
+
    
       
 
@@ -1518,39 +1680,19 @@ window.dispatchEvent(
 {attachments.length > 0 && (
   <div className="mb-3 flex flex-wrap gap-2">
     {attachments.map((attachment) => (
-      <div
+      <IRAAttachmentCard
         key={attachment.id}
-        className="flex max-w-56 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-2"
-      >
-        {attachment.previewUrl ? (
-          <img
-            src={attachment.previewUrl}
-            alt={attachment.file.name}
-            className="h-10 w-10 rounded-lg object-cover"
-          />
-        ) : (
-          <FileText
-            size={20}
-            className="shrink-0 text-[var(--muted)]"
-          />
-        )}
-
-        <span className="min-w-0 flex-1 truncate text-xs text-[var(--foreground)]">
-          {attachment.file.name}
-        </span>
-
-        <button
-          type="button"
-          aria-label={`Remove ${attachment.file.name}`}
-          onClick={() => removeAttachment(attachment.id)}
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-hover)]"
-        >
-          <X size={14} />
-        </button>
-      </div>
+        name={attachment.file.name}
+        size={attachment.file.size}
+        previewUrl={attachment.previewUrl}
+        variant="input"
+        onRemove={() => removeAttachment(attachment.id)}
+      />
     ))}
   </div>
-)}
+)}   
+
+      
 
 {attachmentError && (
   <p className="mb-2 text-xs text-[var(--accent)]">
@@ -1579,36 +1721,37 @@ window.dispatchEvent(
           }
           rows={1}
           disabled={false}
-         className="
-   min-h-[38px]
-   w-full
-   resize-none
-   overflow-hidden
-   !border-0
-   !border-transparent
-   !bg-transparent
-   !outline-none
-   !ring-0
-   !shadow-none
-   focus:!border-0
-   focus:!outline-none
-   focus:!ring-0
-   focus:!shadow-none
-   px-1
-   py-1.5
-   text-[15px]
-   leading-6
-   tracking-[-0.01em]
-   text-[var(--foreground)]
-   placeholder:text-[var(--muted)]
-   disabled:cursor-not-allowed
-   disabled:opacity-50
-   sm:text-[16px]
+        className="
+  min-h-[28px]
+  max-h-[180px]
+  w-full
+  resize-none
+  overflow-hidden
+  !border-0
+  !border-transparent
+  !bg-transparent
+  !outline-none
+  !ring-0
+  !shadow-none
+  focus:!border-0
+  focus:!outline-none
+  focus:!ring-0
+  focus:!shadow-none
+  px-1
+  py-1
+  text-[14px]
+  leading-5
+  tracking-[-0.01em]
+  text-[var(--foreground)]
+  placeholder:text-[var(--muted)]
+  disabled:cursor-not-allowed
+  disabled:opacity-50
+  sm:text-[15px]
 "
 
         />
 
-        <div className="flex w-full items-center justify-between pt-1">
+        <div className="flex w-full items-center justify-between pt-0">
           <div className="flex items-center">
             <button
               type="button"
@@ -1882,7 +2025,7 @@ transition: "stroke-dashoffset 500ms ease",
   className="hidden"
   onChange={addAttachments}
 />
-          </div>
+       </div>
           <div className="flex shrink-0 items-center gap-2">
 
           <button
@@ -1896,7 +2039,7 @@ transition: "stroke-dashoffset 500ms ease",
     }
     onClick={() => setHighContrast((current) => !current)}
     className={`
-      flex h-8 w-8 items-center justify-center
+      flex h-7 w-7 items-center justify-center
       rounded-full transition
       hover:bg-[var(--surface-hover)]
       active:scale-95
@@ -1951,6 +2094,40 @@ transition: "stroke-dashoffset 500ms ease",
           </div>
         </div>
       </form>
+      {/* ✅ CAMERA MODAL */}
+{showCamera && (
+  <div className="fixed inset-0 z-[200] flex flex-col bg-black">
+    <video
+      ref={videoRef}
+      autoPlay
+      playsInline
+      muted
+      className="h-full w-full flex-1 object-cover"
+    />
+
+    {/* Bottom controls */}
+    <div className="flex items-center justify-center gap-6 bg-black/80 px-4 py-5">
+      <button
+        type="button"
+        onClick={closeCamera}
+        className="rounded-full border border-white/20 px-5 py-2 text-sm text-white"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        onClick={capturePhoto}
+        className="h-16 w-16 rounded-full border-4 border-white bg-white/20 active:scale-95"
+        aria-label="Take photo"
+      >
+        <span className="mx-auto block h-12 w-12 rounded-full bg-white" />
+      </button>
+
+      <span className="w-" />
+    </div>
+  </div>
+)}
       <BrainRechargeModal
   open={brainRechargeOpen}
   onClose={() => setBrainRechargeOpen(false)}
@@ -1992,10 +2169,11 @@ transition: "stroke-dashoffset 500ms ease",
         <X size={16} />
       </button>
 
-      <IRAAuth />
+        <IRAAuth/>
     </div>
   </div>
 )}
+
     </section>
   );
 }

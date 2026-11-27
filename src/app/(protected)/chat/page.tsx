@@ -35,7 +35,7 @@ import {
 import {
   useWorkspace,
 } from "@/lib/workspace/WorkspaceContext";
-
+import { ChevronsDown } from "lucide-react";
 import MainLayout from "@/components/layout/MainLayout";
 import HomeHero from "@/components/dashboard/HomeHero";
 import BrainRechargeModal from "@/components/brain/BrainRechargeModal";
@@ -99,7 +99,7 @@ export default function ChatPage() {
   const [isRechargeOpen, setIsRechargeOpen] =
   useState(false);
     const [ack, setAck] = useState<InstantAck | null>(null);
-   
+  const [showDownArrow, setShowDownArrow] = useState(false);
   useEffect(() => {
     if (!ack?.willVisual) return;
     const t = setTimeout(() => setAck(null), 12000);
@@ -175,6 +175,7 @@ export default function ChatPage() {
               type: a.type === "pasted_text" ? "pasted_text" as const : a.type === "image" ? "image" as const : "file_upload" as const,
               name: a.name ?? undefined,
               mimeType: a.mime_type ?? undefined,
+              previewUrl: a.thumbnail ?? undefined,
             })) : undefined,
             visual: message.visual_data ?? undefined,
             response_blocks: message.response_blocks ?? null,
@@ -525,8 +526,14 @@ function handleEditMessage(message: Message) {
             <>
               <div className="relative min-h-0 flex-1 overflow-hidden">
   {/* Scrollable conversation */}
-  <div
+    <div
     ref={scrollContainerRef}
+    onScroll={(e) => {
+      const el = e.currentTarget;
+      const distanceFromBottom =
+        el.scrollHeight - el.scrollTop - el.clientHeight;
+      setShowDownArrow(distanceFromBottom > 300);
+    }}
     className="h-full overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
   >
     <IRAConversation
@@ -548,13 +555,26 @@ function handleEditMessage(message: Message) {
     className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[var(--background)] via-[var(--background)]/80 to-transparent"
   />
 </div>
+              {/* DOWN ARROW - top ki vellinappudu matrame */}
+              {showDownArrow && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    scrollContainerRef.current?.scrollTo({
+                      top: scrollContainerRef.current.scrollHeight,
+                      behavior: "smooth",
+                    });
+                  }}
+                  className="fixed bottom-28 left-1/2 z-40 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+                >
+                  <ChevronsDown size={18} strokeWidth={1.5} className="animate-bounce" />
+                </button>
+              )}
 
+              <div className="relative z-20 shrink-0"></div>
               <div className="relative z-20 shrink-0">
   {/* Soft fade above the composer */}
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-x-0 bottom-full h-16 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/70 to-transparent"
-  />
+  
 
   <IRAInput
     onMessage={handleMessage}
