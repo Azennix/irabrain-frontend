@@ -85,64 +85,54 @@ export function AuthProvider({
   useEffect(() => {
     let cancelled = false;
 
-    async function restoreSession() {
-      const storedToken = getAccessToken();
-      const storedUser = getCurrentUser();
+    // ✅ CORRECT RESTORE - token unte, mundhu UI ki ivvu, tharuvatha verify chey
+async function restoreSession() {
+  const storedToken = getAccessToken();
+  const storedUser = getCurrentUser();
 
-      try {
-        let activeToken = storedToken;
+  // Token + User unte - mundhu set chey, user ki Login kanipinchadu
+  if (storedToken && storedUser) {
+    if (cancelled) return;
+    setToken(storedToken);
+    setUser(storedUser);
+    setIsLoading(false);
 
-        if (storedToken && storedUser) {
-          try {
-            await fetchCurrentUser(storedToken);
-          } catch {
-            activeToken = null;
-          }
-        }
-
-        if (!activeToken) {
-          const refreshed = await refreshSession();
-          activeToken = refreshed.access_token;
-
-          const currentUser = await fetchCurrentUser(activeToken);
-
-          if (cancelled) return;
-
-          const authSession: AuthSession = {
-            access_token: activeToken,
-            token_type: refreshed.token_type,
-            user: currentUser,
-          };
-
-          saveSession(authSession, true);
-          setToken(activeToken);
-          setUser(currentUser);
-          return;
-        }
-
-        const currentUser = await fetchCurrentUser(activeToken);
-
-        if (cancelled) return;
-
-        const authSession: AuthSession = {
-          access_token: activeToken,
-          token_type: "bearer",
-          user: currentUser,
-        };
-
-        saveSession(authSession, Boolean(storedToken && storedUser));
-        setToken(activeToken);
-        setUser(currentUser);
-      } catch {
-        if (cancelled) return;
-
-        clearSession();
-        setToken(null);
-        setUser(null);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
+    // Background lo verify chey - fail ayina logout cheyoddu
+    try {
+      await fetchCurrentUser(storedToken);
+    } catch {
+      // Network / backend slow ayithe emi cheyoddu
+      // Token unchali, malli Login adagoddhu
     }
+    return;
+  }
+
+  // Token lekapothe matrame refresh try chey
+  try {
+    const refreshed = await refreshSession();
+    const activeToken = refreshed.access_token;
+    const currentUser = await fetchCurrentUser(activeToken);
+
+    if (cancelled) return;
+
+    saveSession({
+      access_token: activeToken,
+      token_type: refreshed.token_type,
+      user: currentUser,
+    }, true); // <-- ikkada kuda true
+
+    setToken(activeToken);
+    setUser(currentUser);
+  } catch {
+    if (cancelled) return;
+    // Refresh fail ayithe ne clear chey
+    clearSession();
+    setToken(null);
+    setUser(null);
+  } finally {
+    if (!cancelled) setIsLoading(false);
+  }
+}
 
     restoreSession();
 
@@ -235,7 +225,8 @@ export function AuthProvider({
   const loginWithGoogle =
     useCallback(
       (session: AuthSession): void => {
-        saveSession(session);
+        saveSession(session, true);
+
 
         setToken(
           session.access_token

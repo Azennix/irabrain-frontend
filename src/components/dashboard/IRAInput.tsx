@@ -156,8 +156,8 @@ export default function IRAInput({
   onStartConversation,
   onAck,
 }: IRAInputProps) {
-  const { token, user, updateUser } = useAuth();
-
+// ✅ IDI PETTU
+const { token, user, updateUser, isLoading: authLoading } = useAuth();
   
   
   const {
@@ -268,23 +268,6 @@ const cameraStreamRef = useRef<MediaStream | null>(null);
   const [brainRechargeOpen, setBrainRechargeOpen] =
   useState(false);
   const [loginPopupOpen, setLoginPopupOpen] = useState(false);
-  useEffect(() => {
-  if (loginPopupOpen) return;
-
-  if (!token) {
-    const storedToken =
-      localStorage.getItem("token") ||
-      localStorage.getItem("ira_token") ||
-      localStorage.getItem("auth_token") ||
-      localStorage.getItem("access_token");
-
-    if (storedToken) {
-      if (sessionStorage.getItem("ira_login_reloaded")) return;
-     sessionStorage.setItem("ira_login_reloaded", "1");
-      window.location.reload();
-    }
-  }
-}, [loginPopupOpen, token]);
 
 const attachmentMenuRef = useRef<HTMLFormElement>(null);
  const [highContrast, setHighContrast] = useState(false);
@@ -1420,7 +1403,7 @@ window.dispatchEvent(
 )}
   {/* MOBILE — SUBTLE COMPOSER EDGE FADE */}
 
-  {guestMode && conversationStarted && !isBusy && (
+  {guestMode && !authLoading && conversationStarted && !isBusy && (
   <div className="mx-auto mb-2 flex w-full max-w-3xl items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
     <p className="text-[11.5px] leading-5 text-[#EEE3D1]/40">
        Access to visual explanations and persistance memory and more..? Login to unlock.
