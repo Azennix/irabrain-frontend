@@ -82,6 +82,7 @@ export type IRAState =
   | "memorizing"
   | "tool_checking"
   | "tool_executing"
+  | "web_searching"
   | "routing"
   | "translating"
   | "reasoning"

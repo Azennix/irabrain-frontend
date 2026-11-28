@@ -14,6 +14,7 @@ const stateLabels: Record<IRAState, string> = {
   memorizing: "Organizing Memorized information...",
   tool_checking: "Finding the right tools...",
   tool_executing: "Working on your request...",
+  web_searching: "Searching the web...",
   routing: "Choosing the best approach...",
   translating: "Understanding your language...",
   reasoning: "Thinking it through...",
