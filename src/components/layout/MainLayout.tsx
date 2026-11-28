@@ -111,7 +111,7 @@ export default function MainLayout({
     useState(false);
 
   const [mobileDrawerX, setMobileDrawerX] =
-    useState(-336);
+  useState(-1000);
 
   const [
     isMobileDrawerDragging,
@@ -263,10 +263,7 @@ useEffect(() => {
       return;
     }
 
-    const drawerWidth = Math.min(
-      336,
-      window.innerWidth * 0.88
-    );
+    const drawerWidth = window.innerWidth;
 
     if (!mobileSidebarOpen) {
       const nextX = Math.min(
@@ -355,10 +352,7 @@ function handleSidebarResizeEnd(
     const deltaY =
       touch.clientY - touchStartY.current;
 
-    const drawerWidth = Math.min(
-      336,
-      window.innerWidth * 0.88
-    );
+    const drawerWidth = window.innerWidth;
 
     touchStartX.current = null;
     touchStartY.current = null;
@@ -437,10 +431,7 @@ function handleSidebarResizeEnd(
   ===================================================== */
 
   function closeMobileSidebar() {
-    const drawerWidth = Math.min(
-      336,
-      window.innerWidth * 0.88
-    );
+    const drawerWidth = window.innerWidth;
 
     setMobileSidebarOpen(false);
     setMobileDrawerX(-drawerWidth);
@@ -1224,14 +1215,14 @@ function handleSidebarResizeEnd(
           md:hidden
         "
         style={{
-          width: "min(336px, 88vw)",
-          transform: `translateX(${mobileDrawerX}px)`,
-          transition:
-            isMobileDrawerDragging
-              ? "none"
-              : "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)",
-          touchAction: "pan-y",
-        }}
+  width: "100vw",
+  transform: `translateX(${mobileDrawerX}px)`,
+  transition:
+    isMobileDrawerDragging
+      ? "none"
+      : "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)",
+  touchAction: "pan-y",
+}}
       >
         <Suspense fallback={<div className="h-full w-full bg-[var(--background)]" />}>
   <Sidebar
