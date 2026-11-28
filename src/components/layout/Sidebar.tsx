@@ -652,7 +652,11 @@ export default function Sidebar({
           HEADER
       ===================================================== */}
 
-      <div className="shrink-0 px-5 pt-5">
+      <div
+  className={`shrink-0 px-5 pt-5 ${
+    searchOpen && isMobile ? "hidden" : ""
+  }`}
+>
         {isMobile ? (
           /* MOBILE DRAWER HEADER */
           <div className="flex items-center justify-between gap-3">
@@ -772,7 +776,11 @@ export default function Sidebar({
           MAIN NAVIGATION
       ===================================================== */}
 
-      <nav className="mt-5 shrink-0 space-y-2 px-4">
+      <nav
+  className={`mt-5 shrink-0 space-y-1.5 px-4 ${
+    searchOpen && isMobile ? "hidden" : ""
+  }`}
+>
         {navigation.map((item) => {
           const Icon = item.icon;
 
@@ -852,32 +860,32 @@ export default function Sidebar({
       ===================================================== */}
 
       <div
-        className="
-          mt-6
-          flex
-          min-h-0
-          flex-1
-          flex-col
-          border-t
-          border-[var(--border)]
-          px-4
-          pt-5
-        "
-      >
+  className={`flex min-h-0 flex-1 flex-col border-[var(--border)] px-4 ${
+    searchOpen && isMobile
+      ? "mt-0 border-t-0 pt-[max(16px,env(safe-area-inset-top))]"
+      : "mt-4 border-t pt-3"
+  }`}
+>
         {/* CONVERSATIONS HEADER + SEARCH / FILTER */}
-        <div className="flex shrink-0 items-center justify-between px-2">
-          <div
-            className="
-              text-[11px]
-              font-medium
-              tracking-[0.34em]
-              text-[var(--foreground)]
-            "
-          >
-            CONVERSATIONS
-          </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 px-2">
+    <div className="flex min-w-0 items-center gap-2">
+    {searchOpen && isMobile && (
+      <button
+        type="button"
+        onClick={toggleSearch}
+        aria-label="Back"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition hover:bg-[var(--surface-hover)]"
+      >
+        <ChevronsLeft size={18} strokeWidth={1.5} />
+      </button>
+    )}
 
-          <div className="flex items-center gap-2">
+    <div className="min-w-0 truncate text-[9px] font-medium tracking-[0.22em] text-[var(--foreground)]">
+      CONVERSATIONS
+    </div>
+  </div>
+
+  <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               onClick={toggleSearch}
@@ -1018,7 +1026,7 @@ export default function Sidebar({
         {searchOpen && (
           <div className="relative mt-3 shrink-0 px-1">
             <Search
-              size={16}
+              size={14}
               strokeWidth={1.5}
               className="
                 pointer-events-none
@@ -1279,11 +1287,11 @@ export default function Sidebar({
                             </span>
                           </Link>
 
-                          <div className="ml-2 flex shrink-0 items-center">
+                          <div className="ml-1 flex shrink-0 items-center">
                             <span
                               className="
-                                mr-2
-                                text-[13px]
+                                mr-1
+                                text-[10px]
                                 text-[var(--muted)]
                               "
                             >
@@ -1608,7 +1616,7 @@ export default function Sidebar({
           }}
           aria-label="Open account menu"
           aria-expanded={profileOpen}
-          className="flex w-full items-center gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-left transition hover:bg-[var(--surface-hover)]"
+          className="flex w-full items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-left transition hover:bg-[var(--surface-hover)]"
         >
           {/* AVATAR */}
 
