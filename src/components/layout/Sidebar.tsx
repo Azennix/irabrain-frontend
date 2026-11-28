@@ -657,13 +657,13 @@ export default function Sidebar({
           /* MOBILE DRAWER HEADER */
           <div className="flex items-center justify-between gap-3">
   <div className="min-w-0 flex-1">
-    <div className="text-[19px] font-semibold leading-none tracking-[0.26em] text-[var(--foreground)]">
-      IRABRAIN
-    </div>
+    <img
+  src="/irabrainword-logo.png"
+  alt="IRABRAIN"
+  className="h-[55px] w-auto object-contain"
+/>
 
-    <div className="mt-2 whitespace-nowrap text-[7.5px] font-medium uppercase tracking-[0.2em] text-[var(--muted)]">
-      Your AI Development Partner
-    </div>
+    
   </div>
 
   <div className="flex shrink-0 items-center gap-2">
@@ -1038,11 +1038,15 @@ export default function Sidebar({
                 setSearchQuery(event.target.value)
               }
               onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setSearchQuery("");
-                  setSearchOpen(false);
-                }
-              }}
+  if (event.key === "Escape") {
+    setSearchQuery("");
+    setSearchOpen(false);
+  }
+
+  if (event.key === "Enter") {
+    event.currentTarget.blur();
+  }
+}}
               placeholder="Search conversations"
               aria-label="Search conversations"
               className="
@@ -1426,9 +1430,11 @@ export default function Sidebar({
       ===================================================== */}
 
       <div
-        ref={profileMenuRef}
-         className="relative z-20 shrink-0 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2"
-      >
+  ref={profileMenuRef}
+  className={`relative z-20 shrink-0 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 ${
+    searchOpen ? "hidden" : ""
+  }`}
+>
         {/* ACCOUNT DROPDOWN */}
 
         {profileOpen && (
