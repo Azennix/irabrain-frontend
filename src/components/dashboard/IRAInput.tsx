@@ -1802,25 +1802,24 @@ window.dispatchEvent(
       className={brainIconClass}
     />
   </button>
-
-  {user?.brain_tier && (
-  <button
-    type="button"
-    aria-label="Open Brain Balance"
-    aria-expanded={brainBalanceOpen}
-    title="View Brain Balance"
-    onClick={() => setBrainBalanceOpen((current) => !current)}
-    className="
-      brain-tier-premium
-      cursor-pointer
-      transition-opacity
-      hover:opacity-75
-      active:scale-95
-    "
-  >
-    {user.brain_tier.replaceAll("_", " ")}
-  </button>
-)}
+<button
+  type="button"
+  aria-label="Open Brain Balance"
+  aria-expanded={brainBalanceOpen}
+  onClick={() => {
+  setBrainBalanceOpen(false);
+  setBrainRechargeOpen(true);
+}}
+  className="brain-tier-premium cursor-pointer bg-transparent !border-0 !p-0 !shadow-none"
+>
+  {((user as any)?.brain_tier
+  ?? (user as any)?.tier
+  ?? (user as any)?.tier_name
+  ?? (user as any)?.subscription_tier
+  ?? (user as any)?.subscription?.tier
+  ?? (user as any)?.current_tier
+  ?? "FREE").replaceAll("_", " ")}
+</button>
 </div>
 
    {brainBalanceOpen && (
@@ -1854,8 +1853,13 @@ window.dispatchEvent(
              Active Tier
       </p>
       <p className="mt-0.5 text-sm font-medium text-[var(--foreground)]">
-           {user?.brain_tier?.replaceAll("_", " ") ?? "FREE "}
-     </p>
+  {((user as any)?.brain_tier
+    ?? (user as any)?.tier
+    ?? (user as any)?.tier_name
+    ?? (user as any)?.subscription_tier
+    ?? (user as any)?.subscription?.tier
+    ?? "FREE").replaceAll("_", " ")}
+</p>
       </div>
 
      
