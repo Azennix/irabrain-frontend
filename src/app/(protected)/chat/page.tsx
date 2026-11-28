@@ -214,6 +214,7 @@ let responseVisual: Message["visual"] = undefined;
 const textBlockId = createId();
 
 let visualBlocks: IRAResponseBlock[] = [];
+let imageSearchBlocks: IRAResponseBlock[] = [];
 
 const buildResponseBlocks = () => ({
   version: 2 as const,
@@ -228,6 +229,8 @@ const buildResponseBlocks = () => ({
         ]
       : []),
     ...visualBlocks,
+    ...imageSearchBlocks,
+
   ],
 });
 
@@ -296,6 +299,37 @@ response = await sendMessageToIRAStream(
   (state) => { // REAL
     setIRAState(state);
     updatePendingConversationState(conversationId, state);
+  },
+  undefined,
+  undefined,
+  (payload) => {
+    imageSearchBlocks = [
+      {
+        id: createId(),
+        type: "image_search" as const,
+        imageSearch: payload,
+      },
+    ];
+
+    setMessages((current) => {
+      const updatedMessage: Message = {
+        id: streamingMessageId,
+        role: "ira",
+        content: response,
+        visual: responseVisual,
+        response_blocks: buildResponseBlocks(),
+      };
+
+      const exists = current.some(
+        (message) => message.id === streamingMessageId
+      );
+
+      return exists
+        ? current.map((message) =>
+            message.id === streamingMessageId ? updatedMessage : message
+          )
+        : [...current, updatedMessage];
+    });
   }
 );
   

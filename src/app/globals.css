@@ -194,7 +194,9 @@ body {
 /* IRABRAIN — Premium Brain Tier */
 .brain-tier-premium {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -981,4 +983,20 @@ button:not(:disabled):hover {
   to {
     background-position: -200% 50%;
   }
+}
+
+
+/* IRA reply text: brighter by default */
+.ira-markdown p,
+.ira-markdown li,
+.ira-markdown td,
+.ira-markdown blockquote {
+  color: rgba(238, 227, 209, 0.92) !important;
+}
+
+.ira-markdown strong,
+.ira-markdown h1,
+.ira-markdown h2,
+.ira-markdown h3 {
+  color: #FFFFFF !important;
 }

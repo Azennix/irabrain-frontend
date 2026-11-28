@@ -64,6 +64,21 @@ import BrainRechargeModal from "@/components/brain/BrainRechargeModal";
 import {
   getCurrentUser as fetchCurrentUser,
 } from "@/services/api/authApi";
+
+function getActiveTier(user: any, balance: any): string {
+  return (
+    user?.brain_tier ??
+    user?.tier ??
+    user?.tier_name ??
+    user?.subscription_tier ??
+    user?.subscription?.tier ??
+    user?.current_tier ??
+    (balance as any)?.tier ??
+    (balance as any)?.plan ??
+    (balance as any)?.subscription_tier ??
+    "FREE"
+  ).toString().replaceAll("_", " ");
+}
 function createId(): string {
   const bytes = new Uint8Array(16);
 
@@ -156,8 +171,20 @@ export default function IRAInput({
   onStartConversation,
   onAck,
 }: IRAInputProps) {
-// ✅ IDI PETTU
 const { token, user, updateUser, isLoading: authLoading } = useAuth();
+
+// ✅ FIX: Login ayyaka /me nunchi fresh tier తెచ్చుకో - user lo tier lekapothe FREE ki padipothundhi
+useEffect(() => {
+  if (!token) return;
+  // user lo tier already unte malli adagaku
+  const hasTier = (user as any)?.brain_tier || (user as any)?.tier || (user as any)?.tier_name;
+  if (hasTier) return;
+
+  fetchCurrentUser(token).then((freshUser) => {
+    updateUser(freshUser);
+  }).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [token]);
   
   
   const {
@@ -322,6 +349,7 @@ useEffect(() => {
 
   const textareaRef =
     useRef<HTMLTextAreaElement>(null);
+  const proxyInputRef = useRef<HTMLInputElement>(null);
 
     const brainBalanceRef =
   useRef<HTMLDivElement>(null);
@@ -402,7 +430,11 @@ useEffect(() => {
     };
   }, [isSending, mobileComposerOpen]);
 
-
+  useEffect(() => {
+    if (mobileComposerOpen) {
+      textareaRef.current?.focus();
+    }
+  }, [mobileComposerOpen]);
 
 
   useEffect(() => {
@@ -1338,6 +1370,14 @@ window.dispatchEvent(
     : "fixed inset-x-0 bottom-0 z-40 w-full bg-[var(--background)] px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 md:static md:mx-auto md:px-10 md:pb-6 md:pt-3"
 }
 >
+    <input
+    ref={proxyInputRef}
+    type="text"
+    aria-hidden="true"
+    tabIndex={-1}
+    className="pointer-events-none fixed bottom-0 left-0 h-px w-px opacity-0 md:hidden"
+    style={{ fontSize: 16 }}
+  />
   {isChatPage && (
   <div
     aria-hidden="true"
@@ -1356,12 +1396,9 @@ window.dispatchEvent(
     <button
       type="button"
       aria-label="Ask IRA"
-      onClick={() => {
+            onClick={() => {
+        proxyInputRef.current?.focus();
         setMobileComposerOpen(true);
-
-        requestAnimationFrame(() => {
-          textareaRef.current?.focus();
-        });
       }}
       className="
         group relative flex h-12 items-center gap-3
@@ -1734,8 +1771,8 @@ window.dispatchEvent(
 
         />
 
-        <div className="flex w-full items-center justify-between pt-0">
-          <div className="flex items-center">
+                <div className="mt-1 flex h-10 w-full items-center justify-between">
+          <div className="flex h-full items-center">
             <button
               type="button"
               aria-label="Add"
@@ -1763,9 +1800,9 @@ window.dispatchEvent(
           {token && (
   <div
   ref={brainBalanceRef}
-  className="relative ml-1"
+    className="relative ml-1 flex h-8 items-center"
 >
-    <div className="flex items-center gap-1.5">
+    <div className="flex h-8 items-center gap-1.5">
   <button
     type="button"
     aria-label="Brain Balance"
@@ -1812,13 +1849,8 @@ window.dispatchEvent(
 }}
   className="brain-tier-premium cursor-pointer bg-transparent !border-0 !p-0 !shadow-none"
 >
-  {((user as any)?.brain_tier
-  ?? (user as any)?.tier
-  ?? (user as any)?.tier_name
-  ?? (user as any)?.subscription_tier
-  ?? (user as any)?.subscription?.tier
-  ?? (user as any)?.current_tier
-  ?? "FREE").replaceAll("_", " ")}
+  {getActiveTier(user, balance)}
+
 </button>
 </div>
 
@@ -1853,12 +1885,8 @@ window.dispatchEvent(
              Active Tier
       </p>
       <p className="mt-0.5 text-sm font-medium text-[var(--foreground)]">
-  {((user as any)?.brain_tier
-    ?? (user as any)?.tier
-    ?? (user as any)?.tier_name
-    ?? (user as any)?.subscription_tier
-    ?? (user as any)?.subscription?.tier
-    ?? "FREE").replaceAll("_", " ")}
+  {getActiveTier(user, balance)}
+
 </p>
       </div>
 
@@ -2015,30 +2043,7 @@ transition: "stroke-dashoffset 500ms ease",
        </div>
           <div className="flex shrink-0 items-center gap-2">
 
-          <button
-    type="button"
-    aria-label="Toggle text contrast"
-    aria-pressed={highContrast}
-    title={
-      highContrast
-        ? "Normal text contrast"
-        : "Increase text contrast"
-    }
-    onClick={() => setHighContrast((current) => !current)}
-    className={`
-      flex h-7 w-7 items-center justify-center
-      rounded-full transition
-      hover:bg-[var(--surface-hover)]
-      active:scale-95
-      ${
-        highContrast
-          ? "text-[#EEE3D1]"
-          : "text-[#EEE3D1]/45"
-      }
-    `}
-  >
-    <Contrast size={17} strokeWidth={1.6} />
-  </button>
+         
 
           <button
   type={isBusy ? "button" : "submit"}
