@@ -17,6 +17,8 @@ import { submitResponseFeedback } from "@/services/api/responseFeedbackApi";
 import IRAVisualRenderer from "./IRAVisualRenderer";
 import IRAMarkdown from "./markdown/IRAMarkdown";
 import IRAImageSearch from "./IRAImageSearch";
+import { needsUpgradeButton } from "@/utils/upgradePrompts";
+
 
 interface IRAConversationProps {
   messages: Message[];
@@ -500,17 +502,9 @@ export default function IRAConversation({
 
 {workspaceMode === "personal" &&
   onOpenRecharge &&
-  (
-    message.content.includes(
-      "Explore your Brain Recharge options"
-    ) ||
-    message.content.includes(
-      "Explore Brain Recharge options"
-    ) ||
-    message.content.includes(
-      "Your Brain balance isn't sufficient to complete this task."
-    )
-  ) && (
+  needsUpgradeButton(message.content) && (
+
+    
     <button
       type="button"
       onClick={onOpenRecharge}
@@ -529,7 +523,7 @@ export default function IRAConversation({
         active:scale-[0.98]
       "
     >
-      Recharge Brain Units
+      Upgrade plan
       <span aria-hidden="true">→</span>
     </button>
   )}

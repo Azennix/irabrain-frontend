@@ -10,9 +10,7 @@ function getStorage(
     return null;
   }
 
-  return localStorage;
-
-
+  return rememberMe ? localStorage : sessionStorage;
 }
 
 export function saveSession(

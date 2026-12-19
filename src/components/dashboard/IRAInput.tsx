@@ -59,25 +59,16 @@ import {
 } from "@/lib/guest/guestSession";
 import { useRouter } from "next/navigation";
 import { useBrainBalance } from "@/hooks/useBrainBalance";
-import { getBrainBalanceStatus } from "@/utils/brainBalanceStatus";
+import { getBrainDisplay, formatCountdown } from "@/utils/brainDisplay";
 import BrainRechargeModal from "@/components/brain/BrainRechargeModal";
 import {
   getCurrentUser as fetchCurrentUser,
 } from "@/services/api/authApi";
+import { useIntelligenceMode } from "@/hooks/useIntelligenceMode";
+import IntelligenceModeToggle from "@/components/dashboard/IntelligenceModeToggle";
 
 function getActiveTier(user: any, balance: any): string {
-  return (
-    user?.brain_tier ??
-    user?.tier ??
-    user?.tier_name ??
-    user?.subscription_tier ??
-    user?.subscription?.tier ??
-    user?.current_tier ??
-    (balance as any)?.tier ??
-    (balance as any)?.plan ??
-    (balance as any)?.subscription_tier ??
-    "FREE"
-  ).toString().replaceAll("_", " ");
+  return getBrainDisplay(user, balance).planLabel;
 }
 function createId(): string {
   const bytes = new Uint8Array(16);
@@ -193,6 +184,14 @@ useEffect(() => {
   refreshBalance,
 } = useBrainBalance();
 
+const {
+  mode: intelligenceMode,
+  setMode: setIntelligenceMode,
+  modesKnown,
+  powerAvailable,
+  requiredLabel: powerRequiredLabel,
+} = useIntelligenceMode(balance?.modes);
+
 const [resetCountdown, setResetCountdown] = useState("");
 
 useEffect(() => {
@@ -212,15 +211,8 @@ useEffect(() => {
       return;
     }
 
-    const hours = Math.floor(remaining / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-
-    setResetCountdown(
-      `${hours}h ${minutes}m ${seconds}s`
-    );
+    setResetCountdown(formatCountdown(remaining));
   };
-
   updateCountdown();
 
   const interval = setInterval(updateCountdown, 1000);
@@ -229,9 +221,8 @@ useEffect(() => {
 }, [balance?.next_reset_at, refreshBalance]);
 
 
-const brainBalanceStatus = getBrainBalanceStatus(
-  balance?.total_balance ?? "0"
-);
+const brainDisplay = getBrainDisplay(user, balance);
+const brainBalanceStatus = brainDisplay.status;
 const brainUnits = Number(balance?.total_balance ?? 0);
 
 const showLowBrainBanner =
@@ -243,7 +234,7 @@ const showLowBrainBanner =
 const criticalBrainBalance = brainUnits <= 1;
 
 const brainIconClass =
-  Number(balance?.total_balance ?? "0") < 10
+  brainDisplay.percent < 10
     ? "text-[#8A0303] animate-pulse"
     : brainBalanceStatus === "high"
       ? "text-[var(--foreground)]"
@@ -1308,6 +1299,9 @@ window.dispatchEvent(
   }
 
   console.error("IRA request failed:", error);
+  if ((error as { code?: string }).code === "MODE_NOT_AVAILABLE") {
+  setIntelligenceMode("brain");
+}
 
   const friendlyMessage =
     error instanceof Error && error.message.trim()
@@ -1476,7 +1470,7 @@ window.dispatchEvent(
         " />
 
         <span className="text-[11px] text-[#EEE3D1]/55">
-          Free Brain capacity resets in
+          {brainDisplay.tier === "FREE" ? "Free Brain capacity resets in" : "Your plan capacity refreshes in"}
         </span>
       </div>
 
@@ -1503,14 +1497,27 @@ window.dispatchEvent(
   w-full
   flex-col
   rounded-[24px]
-  border
-  border-[var(--border)]
-  bg-[var(--surface)]
+    border
   px-3
   py-2
-  transition-colors
-  duration-200
-  focus-within:border-[rgba(238,227,209,0.18)]
+  transition-all
+  duration-500
+  ease-out
+
+  ${
+    intelligenceMode === "power"
+      ? `
+        border-[#8A0303]/50
+        shadow-[0_0_0_1px_rgba(138,3,3,0.12),0_0_22px_rgba(138,3,3,0.28),0_0_48px_rgba(138,3,3,0.14)]
+      `
+      : `
+        border-[var(--border)]
+        shadow-none
+      `
+  }
+
+  bg-[var(--surface)]
+  focus-within:border-[#8A0303]/40
   ${
     isChatPage
       ? "max-w-3xl"
@@ -1811,7 +1818,7 @@ window.dispatchEvent(
       brainBalanceLoading
         ? "Checking Brain Balance"
         : balance
-          ? `${balance.total_balance} Brain Units`
+          ? `${brainDisplay.percent}% Brain remaining`
           : "Brain Balance unavailable"
     }
     onClick={() =>
@@ -1852,6 +1859,16 @@ window.dispatchEvent(
   {getActiveTier(user, balance)}
 
 </button>
+{modesKnown && (
+  <IntelligenceModeToggle
+    mode={intelligenceMode}
+    powerAvailable={powerAvailable}
+    requiredLabel={powerRequiredLabel}
+    onChange={setIntelligenceMode}
+    onLockedClick={() => setBrainRechargeOpen(true)}
+    disabled={isBusy}
+  />
+)}
 </div>
 
    {brainBalanceOpen && (
@@ -1926,16 +1943,7 @@ window.dispatchEvent(
             style={{
               strokeDasharray: "100",
 
-              strokeDashoffset: String(
-  100 -
-    Math.min(
-      Math.max(
-        Number(balance?.total_balance ?? "0"),
-        0
-      ),
-      100
-    )
-),
+              strokeDashoffset: String(100 - brainDisplay.percent),
 transition: "stroke-dashoffset 500ms ease",
 
 
@@ -1956,32 +1964,19 @@ transition: "stroke-dashoffset 500ms ease",
         </div>
       </div>
       {/* Brain Units */}
-<p className="mt-3 text-x font-semibold text-[var(--foreground)]">
-  {brainBalanceLoading
-    ? "Loading..."
-    : `${Number(balance?.total_balance ?? "0").toLocaleString()} BU`}
+<p className="mt-3 text-xl font-semibold text-[var(--foreground)]">
+  {brainBalanceLoading ? "Loading..." : `${brainDisplay.percent}%`}
 </p>
 
       {/* Status */}
-      <p className="mt-3 text-sm font-medium text-[var(--foreground)]">
-        {brainBalanceStatus === "high"
-          ? "Brain optimized"
-          : brainBalanceStatus === "medium"
-            ? "Brain slowing down"
-            : brainBalanceStatus === "low"
-              ? "Brain running low"
-              : "Brain needs recharge"}
-      </p>
+      {/* Status */}
+<p className="mt-3 text-sm font-medium text-[var(--foreground)]">
+  {brainDisplay.headline}
+</p>
 
-      <p className="mt-1 text-center text-xs leading-5 text-[var(--muted)]">
-        {brainBalanceStatus === "high"
-          ? "Your IRA Brain is ready for work."
-          : brainBalanceStatus === "medium"
-            ? "Your IRA Brain is starting to use more capacity."
-            : brainBalanceStatus === "low"
-              ? "Recharge when you're ready."
-              : "Recharge your IRA Brain to continue."}
-      </p>
+<p className="mt-1 text-center text-xs leading-5 text-[var(--muted)]">
+  {brainDisplay.description}
+</p>
     </div>
 
     {/* Recharge */}
@@ -2010,7 +2005,7 @@ transition: "stroke-dashoffset 500ms ease",
         active:scale-[0.98]
       "
     >
-      Recharge your IRA Brain
+      {brainDisplay.upgradeLabel}
     </button>
   </div>
 )} 
@@ -2122,6 +2117,7 @@ transition: "stroke-dashoffset 500ms ease",
 )}
       <BrainRechargeModal
   open={brainRechargeOpen}
+  currentTier={brainDisplay.tier}
   onClose={() => setBrainRechargeOpen(false)}
   onPaymentSuccess={async () => {
     // Refresh the Brain Units balance.

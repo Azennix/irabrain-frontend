@@ -642,10 +642,11 @@ export default function Sidebar({
         w-full
         flex-col
         overflow-visible
-        border-r
-        border-[var(--border)]
-        bg-[var(--background)]
+        border-r border-[#EEE3D1]/[0.11]
+        bg-[linear-gradient(145deg,rgba(238,227,209,0.075)_0%,rgba(150,145,135,0.035)_34%,rgba(18,18,17,0.30)_72%,rgba(8,8,8,0.22)_100%)]
         text-[var(--foreground)]
+        backdrop-blur-2xl
+        shadow-[inset_-1px_0_0_rgba(238,227,209,0.06),inset_1px_0_0_rgba(255,255,255,0.025),0_0_35px_rgba(0,0,0,0.12)]
       "
     >
       {/* =====================================================
@@ -653,7 +654,7 @@ export default function Sidebar({
       ===================================================== */}
 
       <div
-  className={`shrink-0 px-5 pt-5 ${
+  className={`shrink-0 px-1.5 pt-5 ${
     searchOpen && isMobile ? "hidden" : ""
   }`}
 >
@@ -676,7 +677,7 @@ export default function Sidebar({
         type="button"
         onClick={onClose}
         aria-label="Close sidebar"
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition hover:bg-[var(--surface-hover)]"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#EEE3D1]/65 transition hover:bg-white/[0.06] hover:text-[#EEE3D1]"
       >
         <ChevronsLeft size={18} strokeWidth={1.5} />
       </button>
@@ -692,10 +693,11 @@ export default function Sidebar({
               flex
               h-11
               items-center
-              rounded-xl
-              border
-              border-[var(--border)]
-              bg-[var(--surface)]
+              rounded-2xl
+              border border-[#EEE3D1]/[0.12]
+              bg-[linear-gradient(135deg,rgba(238,227,209,0.075),rgba(255,255,255,0.018)_48%,rgba(0,0,0,0.12))]
+              shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_4px_18px_rgba(0,0,0,0.12)]
+              backdrop-blur-2xl
             "
           >
             <button
@@ -709,10 +711,10 @@ export default function Sidebar({
                 shrink-0
                 items-center
                 justify-center
-                rounded-l-xl
+                rounded-l-2xl
                 text-[var(--muted)]
-                transition
-                hover:bg-[var(--surface-hover)]
+                transition-colors
+                hover:bg-white/[0.06]
                 hover:text-[var(--foreground)]
               "
             >
@@ -777,7 +779,7 @@ export default function Sidebar({
       ===================================================== */}
 
       <nav
-  className={`mt-5 shrink-0 space-y-1.5 px-4 ${
+  className={`mt-6 shrink-0 space-y-1 px-3.5 ${
     searchOpen && isMobile ? "hidden" : ""
   }`}
 >
@@ -818,12 +820,12 @@ export default function Sidebar({
                 handleNavigationClose();
               }}
               className={`
-  relative flex h-[48px] items-center gap-4 rounded-xl border px-4
-  text-[15px] font-medium transition
+  relative flex h-[44px] items-center gap-3.5 rounded-xl px-3.5
+  text-[14px] font-medium transition-all duration-200
   ${
     active
-      ? "border-[rgba(210,215,211,0.22)] bg-[var(--surface-hover)] text-[var(--foreground)]"
-      : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
+      ? "bg-[#EEE3D1]/[0.085] text-[#EEE3D1] shadow-[inset_2px_0_0_rgba(238,227,209,0.75)]"
+      : "text-[#EEE3D1]/65 hover:bg-white/[0.045] hover:text-[#EEE3D1]"
   }
 `}
             >
@@ -860,7 +862,7 @@ export default function Sidebar({
       ===================================================== */}
 
       <div
-  className={`flex min-h-0 flex-1 flex-col border-[var(--border)] px-4 ${
+  className={`flex min-h-0 flex-1 flex-col border-white/[0.07] px-3.5 ${
     searchOpen && isMobile
       ? "mt-0 border-t-0 pt-[max(16px,env(safe-area-inset-top))]"
       : "mt-4 border-t pt-3"
@@ -897,12 +899,11 @@ export default function Sidebar({
                 w-12
                 items-center
                 justify-center
-                rounded-xl
-                border
-                border-[var(--border)]
-                text-[var(--foreground)]
-                transition
-                hover:bg-[var(--surface-hover)]
+                rounded-lg
+                text-[#EEE3D1]/55
+                transition-colors
+                hover:bg-white/[0.06]
+                hover:text-[#EEE3D1]
                 ${
                   searchOpen
                     ? "bg-[var(--surface-hover)]"
@@ -976,10 +977,10 @@ export default function Sidebar({
                     w-48
                     overflow-hidden
                     rounded-xl
-                    border
-                    border-[var(--border)]
-                    bg-[var(--surface)]
+                    border border-white/[0.08]
+                    bg-[#211F1A]/95
                     p-1
+                    shadow-2xl backdrop-blur-2xl
                   "
                 >
                   {filterOptions.map((option) => (
@@ -1061,9 +1062,15 @@ export default function Sidebar({
                 h-10
                 w-full
                 rounded-xl
+                border border-white/[0.08]
+                bg-white/[0.035]
                 pl-10
                 pr-10
                 text-[14px]
+                text-[#EEE3D1]
+                outline-none
+                placeholder:text-[#EEE3D1]/35
+                focus:border-[#EEE3D1]/20
               "
             />
 
@@ -1186,8 +1193,8 @@ export default function Sidebar({
                             transition
                             ${
                               active
-                                ? "bg-[var(--surface-hover)] text-[var(--foreground)]"
-                                : "text-[var(--foreground)] hover:bg-[var(--surface-soft)]"
+                                ? "bg-white/[0.07] text-[#EEE3D1]"
+                                : "text-[#EEE3D1]/65 hover:bg-white/[0.045] hover:text-[#EEE3D1]"
                             }
                           `}
                         >
@@ -1320,10 +1327,11 @@ export default function Sidebar({
                                 shrink-0
                                 items-center
                                 justify-center
-                                rounded-md
-                                text-[var(--foreground)]
-                                transition
-                                hover:bg-[var(--surface-hover)]
+                                rounded-lg
+                                text-[#EEE3D1]/45
+                                opacity-0 transition-all
+                                hover:bg-white/[0.08] hover:text-[#EEE3D1]
+                                group-hover:opacity-100 focus:opacity-100
                               "
                             >
                               <MoreHorizontal
@@ -1343,11 +1351,11 @@ export default function Sidebar({
                                   mt-1
                                   w-32
                                   overflow-hidden
-                                  rounded-lg
-                                  border
-                                  border-[var(--border)]
-                                  bg-[var(--surface)]
-                                  shadow-[0_16px_40px_rgba(0,0,0,0.45)]
+                                  rounded-xl
+                                  border border-white/[0.08]
+                                  bg-[#211F1A]/95
+                                  shadow-[0_18px_50px_rgba(0,0,0,0.55)]
+                                  backdrop-blur-2xl
                                 "
                               >
                                 <button
@@ -1439,7 +1447,7 @@ export default function Sidebar({
 
       <div
   ref={profileMenuRef}
-  className={`relative z-20 shrink-0 px-4 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 ${
+  className={`relative z-20 shrink-0 px-3.5 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 ${
     searchOpen ? "hidden" : ""
   }`}
 >
@@ -1616,33 +1624,31 @@ export default function Sidebar({
           }}
           aria-label="Open account menu"
           aria-expanded={profileOpen}
-          className="flex w-full items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-left transition hover:bg-[var(--surface-hover)]"
+          className="flex w-full items-center gap-3 border-t border-[#EEE3D1]/[0.08] bg-transparent px-1.5 py-3 text-left transition hover:bg-white/[0.025]"
         >
           {/* AVATAR */}
 
-          <div
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[12px] font-medium"
-          >
-            {displayInitial}
-          </div>
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EEE3D1]/20 bg-gradient-to-br from-[#38342B] via-[#211F1A] to-[#11100E] text-sm font-semibold text-[#EEE3D1] shadow-[0_0_12px_rgba(238,227,209,0.12)]">
+  {displayInitial}
+</div>
 
           {/* IDENTITY */}
 
           <div className="min-w-0 flex-1">
             <p
-              className="truncate text-[13px] font-medium leading-tight text-[var(--foreground)]"
+              className="truncate text-[14px] font-medium leading-tight text-[#EEE3D1]/90"
             >
               {displayName}
             </p>
 
             <p
-              className="mt-0.5 text-[10.5px] leading-tight text-[var(--muted)]"
+              className="mt-1 text-[12px] leading-tight text-[#EEE3D1]/55"
             >
               {workspaceLabel}
             </p>
           </div>
 
-          <ChevronRight size={15} strokeWidth={1.5} className="shrink-0 text-[var(--muted)]" />
+          <ChevronRight size={15} strokeWidth={1.5} className="shrink-0 text-[#EEE3D1]/35" />
         </button>
       </div>
 

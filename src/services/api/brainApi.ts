@@ -19,10 +19,11 @@ export interface ImageSearchPayload {
   metadata?: Record<string, unknown> | null;
 }
 import type { IRAState } from "@/components/dashboard/types";
-
+import { getStoredIntelligenceMode, type IntelligenceMode } from "@/utils/intelligenceMode";
+import { getUserFriendlyError, buildStreamError } from "./apiErrors";
 const API_BASE_URL =
 
-process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 interface BrainChatResponse {
   response: string;
@@ -397,6 +398,13 @@ interface MemoriesResponse {
 // BRAIN BALANCE
 // =====================================================
 
+export interface BrainModeInfo {
+  mode: "brain" | "power";
+  available: boolean;
+  required_tier: string | null;
+  required_tier_label: string | null;
+}
+
 export interface BrainBalance {
   user_id: number;
   included_balance: string;
@@ -404,6 +412,11 @@ export interface BrainBalance {
   total_balance: string;
   next_reset_at: string | null;
   reset_interval_hours: number | null;
+  tier?: string | null;
+  tier_label?: string | null;
+  allowance?: string | null;
+  percent_remaining?: string | null;
+  modes?: BrainModeInfo[] | null;
 }
 
 export async function getBrainBalance(
@@ -465,7 +478,8 @@ export async function sendMessageToIRA(
   projectId?: string,
   attachments?: BrainAttachment[],
   workspaceMode: "personal" | "private" = "personal",
-  sessionId?: string
+  sessionId?: string,
+  intelligenceMode?: IntelligenceMode
 ): Promise<string> {
   const response = await fetch(
     `${API_BASE_URL}/brain/chat`,
@@ -483,7 +497,9 @@ export async function sendMessageToIRA(
         project_id: projectId ?? null,
         attachments: buildRequestAttachments(attachments),
         workspace_mode: workspaceMode,
+        intelligence_mode: intelligenceMode ?? getStoredIntelligenceMode(),
         session_id: sessionId,
+      
       }),
     }
   );
@@ -532,86 +548,6 @@ throw apiError;
 
 
 
-function getUserFriendlyError(
-  status: number,
-  detail?: unknown
-): string {
-  let code = "";
-  let message = "";
-
-  if (typeof detail === "string") {
-    message = detail;
-  } else if (typeof detail === "object" && detail !== null) {
-    const data = detail as {
-      code?: unknown;
-      message?: unknown;
-      required_tier?: unknown;
-    };
-
-    code = typeof data.code === "string" ? data.code : "";
-    message = typeof data.message === "string" ? data.message : "";
-
-    if (code === "CAPABILITY_NOT_INCLUDED") {
-      const tier =
-  typeof data.required_tier === "string"
-    ? data.required_tier
-    : null;
-
-      if (tier) {
-        return `Hey! 👋 Opening a application requires a capability that isn't included in your current Brain tier. ${tier} unlocks this capability. Explore your Brain Recharge options to learn more.`;
-      }
-
-      return "This task requires a capability that isn't included in your current Brain tier. Explore your Brain Recharge options to find the right capability.";
-    }
-
-    if (code === "CONTEXT_LIMIT_EXCEEDED") {
-      return "This task requires more context capacity than your current Brain tier supports. Explore your Brain Recharge options to find a suitable tier.";
-    }
-
-    if (code === "COMPLEXITY_LIMIT_EXCEEDED") {
-      return "This task requires more reasoning capability than your current Brain tier supports. Explore your Brain Recharge options to find a suitable tier.";
-    }
-
-    if (code === "INSUFFICIENT_BRAIN_UNITS") {
-      return "Your Brain balance isn't sufficient to complete this task. Recharge your Brain Units to continue.";
-    }
-
-    if (code === "UNAUTHENTICATED") {
-      return "Your session has expired. Please sign in again to continue.";
-    }
-  }
-
-  if (status === 401) {
-    return "Your session has expired. Please sign in again to continue.";
-  }
-
-  if (status === 403) {
-    return "This task isn't permitted with your current access. Please review your Brain tier and permissions.";
-  }
-
-  if (status === 402) {
-    return "Your current Brain balance may be insufficient to complete this task. Please check your Brain Recharge options.";
-  }
-
-  if (status === 429) {
-    return "You've reached a temporary usage limit. Please wait a moment and try again.";
-  }
-
-  if (status >= 500) {
-    return "I'm having trouble processing your request right now. Please try again shortly.";
-  }
-
-  if (message.toLowerCase().includes("unsupported")) {
-    return "I couldn't process this request because the requested format or capability isn't supported.";
-  }
-
-  return "Something went wrong while processing your request. Please try again.";
-}
-
-
-
-
-
 export async function sendMessageToIRAStream(
   query: string,
   token: string,
@@ -626,6 +562,7 @@ export async function sendMessageToIRAStream(
   onTextComplete?: () => void,
   signal?: AbortSignal,
   onImages?: (payload: ImageSearchPayload) => void,
+  intelligenceMode?: IntelligenceMode,
 ): Promise<string> {
   const response = await fetch(
     `${API_BASE_URL}/brain/chat/stream`,
@@ -642,7 +579,9 @@ export async function sendMessageToIRAStream(
         project_id: projectId ?? null,
         attachments: buildRequestAttachments(attachments),
         workspace_mode: workspaceMode,
+        intelligence_mode: intelligenceMode ?? getStoredIntelligenceMode(),
         session_id: sessionId,
+        
       }),
     }
   );
@@ -742,6 +681,7 @@ export async function sendMessageToIRAStream(
       message?: unknown;
       visual?: unknown;
       images?: unknown;
+      code?: unknown;
 
     };
 
@@ -840,13 +780,8 @@ if (eventName === "state") {
     }
 
     if (eventName === "error") {
-      throw new Error(
-        typeof payload.message === "string" &&
-          payload.message.trim()
-          ? payload.message
-          : "IRA couldn't finish the response. Please try again."
-      );
-    }
+  throw buildStreamError(payload.code, payload.message);
+}
   }
 
   try {

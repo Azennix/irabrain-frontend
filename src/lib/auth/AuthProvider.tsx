@@ -83,77 +83,78 @@ export function AuthProvider({
   // =====================================================
 
   useEffect(() => {
-    let cancelled = false;
+  let cancelled = false;
 
-    // ✅ CORRECT RESTORE - token unte, mundhu UI ki ivvu, tharuvatha verify chey
-async function restoreSession() {
-  const storedToken = getAccessToken();
-  const storedUser = getCurrentUser();
-
-  if (storedToken && storedUser) {
-    if (cancelled) return;
-    setToken(storedToken);
-    setUser(storedUser);
-    setIsLoading(false);
-
+  async function restoreSession() {
     try {
-      await fetchCurrentUser(storedToken);
-    } catch {
-      try {
-        const refreshed = await refreshSession();
-        const currentUser = await fetchCurrentUser(refreshed.access_token);
-        if (cancelled) return;
-        saveSession(
-          {
-            access_token: refreshed.access_token,
-            token_type: refreshed.token_type,
-            user: currentUser,
-          },
-          true
-        );
-        setToken(refreshed.access_token);
-        setUser(currentUser);
-      } catch {
-        if (cancelled) return;
-        clearSession();
-        setToken(null);
-        setUser(null);
-      }
-    }
-    return;
-  }
+      const storedToken = getAccessToken();
+      const storedUser = getCurrentUser();
 
-  try {
-    const refreshed = await refreshSession();
-    const activeToken = refreshed.access_token;
-    const currentUser = await fetchCurrentUser(activeToken);
-    if (cancelled) return;
-    saveSession(
-      {
-        access_token: activeToken,
-        token_type: refreshed.token_type,
-        user: currentUser,
-      },
-      true
-    );
-    setToken(activeToken);
-    setUser(currentUser);
-  } catch {
-    if (cancelled) return;
-    clearSession();
+      // First, validate the stored access token.
+      if (storedToken && storedUser) {
+        try {
+          const currentUser = await fetchCurrentUser(storedToken);
+
+          if (cancelled) return;
+
+          setToken(storedToken);
+          setUser(currentUser);
+          return;
+        } catch {
+          // Stored token may have expired.
+          // Try refreshing the session.
+        }
+      }
+
+      // No stored session: treat visitor as logged out.
+if (!storedToken && !storedUser) {
+  if (!cancelled) {
     setToken(null);
     setUser(null);
-  } finally {
-    if (!cancelled) setIsLoading(false);
   }
+  return;
 }
 
-    restoreSession();
+// Stored access token is invalid. Try refreshing.
+const refreshed = await refreshSession();
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      const currentUser = await fetchCurrentUser(
+        refreshed.access_token
+      );
+
+      if (cancelled) return;
+
+      const newSession: AuthSession = {
+        access_token: refreshed.access_token,
+        token_type: refreshed.token_type,
+        user: currentUser,
+      };
+
+      saveSession(newSession, true);
+
+      setToken(refreshed.access_token);
+      setUser(currentUser);
+    } catch (error) {
+      if (cancelled) return;
+
+      console.error("Session restoration failed:", error);
+
+      clearSession();
+      setToken(null);
+      setUser(null);
+    } finally {
+      if (!cancelled) {
+        setIsLoading(false);
+      }
+    }
+  }
+
+  restoreSession();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   // =====================================================
   // NORMAL PASSWORD LOGIN

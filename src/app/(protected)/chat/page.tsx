@@ -6,7 +6,8 @@ import {
   useState,
 } from "react";
 import { getInstantAck, type InstantAck } from "@/lib/instantAck";
-
+import { useBrainBalance } from "@/hooks/useBrainBalance";
+import { getBrainDisplay } from "@/utils/brainDisplay";
 import { useSearchParams } from "next/navigation";
 
 import IRAConversation from "@/components/dashboard/IRAConversation";
@@ -63,7 +64,8 @@ function createId(): string {
 }
 
 export default function ChatPage() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const { balance } = useBrainBalance();
   const { workspaceMode } = useWorkspace();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   
@@ -342,9 +344,10 @@ response = await sendMessageToIRAStream(
   };
 
   const isCapabilityRestriction =
-    apiError.code === "CAPABILITY_NOT_INCLUDED" ||
-    apiError.code === "CONTEXT_LIMIT_EXCEEDED" ||
-    apiError.code === "COMPLEXITY_LIMIT_EXCEEDED";
+  apiError.code === "CAPABILITY_NOT_INCLUDED" ||
+  apiError.code === "CONTEXT_LIMIT_EXCEEDED" ||
+  apiError.code === "COMPLEXITY_LIMIT_EXCEEDED" ||
+  apiError.code === "MODE_NOT_AVAILABLE";
 
   const errorMessage: Message = {
     id: createId(),
@@ -631,6 +634,7 @@ function handleEditMessage(message: Message) {
       </div>
       <BrainRechargeModal
   open={isRechargeOpen}
+  currentTier={getBrainDisplay(user, balance).tier}
   onClose={() => setIsRechargeOpen(false)}
   onPaymentSuccess={async () => {
     window.dispatchEvent(
