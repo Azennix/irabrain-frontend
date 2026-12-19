@@ -181,18 +181,7 @@ export default function BrainRechargeModal({
       setPaymentLoading(true);
       setPaymentError(null);
 
-      const paymentTierMap: Record<
-  "PLUS" | "PRO",
-  Parameters<typeof createPaymentOrder>[1]
-> = {
-  PLUS: "STARTER",
-  PRO: "BRAIN_MINI",
-};
-
-const order = await createPaymentOrder(
-  token,
-  paymentTierMap[selectedPlan.name]
-);
+    const order = await createPaymentOrder(token, selectedPlan.name);
 
       const razorpay = new Razorpay({
         key: razorpayKey,
