@@ -645,7 +645,7 @@ const visualIcon = iconMap[visual.type as string] ?? (
       </button>
 
       {expanded && (
-        <div className="mt-3 overflow-hidden rounded-xl border border-[#EEE3D1]/10 bg-[#0A0A0A]">
+        <div className="mt-3 overflow-hidden">
           {visual.description && (
             <div className="px-4 pt-3 text-sm text-[#EEE3D1]/60">
               <IRAMarkdown content={visual.description} />

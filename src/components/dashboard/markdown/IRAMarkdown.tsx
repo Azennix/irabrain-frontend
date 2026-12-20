@@ -492,7 +492,7 @@ const Card = ({
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="relative mb-6 border-l-[1.5px] border-[#8A0303]/45 pl-5 sm:pl-6">
+    <div className="relative mb-6 border-l-[1.5px] border-[#8A0303]/40 pl-5 sm:pl-6">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#EEE3D1]/35" style={MONO}>
@@ -525,7 +525,7 @@ function IRAMarkdown({ content, isStreaming = false }: IRAMarkdownProps) {
   /* Streaming */
   if (isStreaming) {
     return (
-      <div className="ira-markdown min-w-0 break-words border-l-[1.5px] border-[#8A0303]/45 pl-5 sm:pl-6">
+      <div className="ira-markdown min-w-0 break-words border-l-[1.5px] border-[#8A0303]/40 pl-5 sm:pl-6">
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={streamingComponents}
@@ -612,7 +612,7 @@ function IRAMarkdown({ content, isStreaming = false }: IRAMarkdownProps) {
           )}
 
           {intro && sections.length > 0 && (
-            <div className="mb-5 border-l-[1.5px] border-[#8A0303]/35 pl-5 sm:pl-6">
+            <div className="mb-5 border-l-[1.5px] border-[#8A0303]/40 pl-5 sm:pl-6">
               <MD>{intro}</MD>
             </div>
           )}

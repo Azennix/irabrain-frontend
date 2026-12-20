@@ -2,6 +2,7 @@
 
 import {
   Bot,
+  UserRound,
   Pencil,
   Copy,
   ThumbsDown,
@@ -277,21 +278,31 @@ export default function IRAConversation({
               message.id === lastMessage?.id;
 
             return (
-              <div
-                key={message.id}
-                className={`group flex w-full flex-col ${
-                  isUser ? "items-end" : "items-start"
-                }`}
-                onTouchStart={
-                  isUser
-                    ? () => handleMessageTouchStart(message.id)
-                    : undefined
-                }
+  <div
+    key={message.id}
+    className="group flex w-full flex-col items-start"
+    style={{ WebkitUserSelect: "none", userSelect: "none" }}
+    onTouchStart={
+      isUser
+        ? () => handleMessageTouchStart(message.id)
+        : undefined
+    }
                 onTouchEnd={
                   isUser ? handleMessageTouchEnd : undefined
                 }
                 onTouchMove={
                   isUser ? handleMessageTouchEnd : undefined
+                }
+                onTouchCancel={
+                  isUser ? handleMessageTouchEnd : undefined
+                }
+                onMouseEnter={
+                  isUser ? () => setActiveActionsMessageId(message.id) : undefined
+                }
+                onMouseLeave={
+                  isUser
+                    ? () => setActiveActionsMessageId((current) => current === message.id ? null : current)
+                    : undefined
                 }
               >
 
@@ -300,11 +311,7 @@ export default function IRAConversation({
                 {/* ================================================= */}
 
                 <div
-                  className={
-                    isUser
-                      ? "w-fit max-w-[88%] rounded-2xl bg-[#EEE3D1]/[0.07] px-4 py-3 sm:max-w-[72%]"
-                      : "w-full max-w-full px-0.5 py-1"
-                  }
+                  className="w-full max-w-full px-0.5 py-1"
                 >
 
                   {/* MESSAGE LABEL */}
@@ -317,7 +324,15 @@ export default function IRAConversation({
                     }`}
                   >
                     {isUser ? (
-                      <span>You</span>
+                      <>
+                        <UserRound
+                          size={12}
+                          strokeWidth={1.6}
+                          className="shrink-0 text-[#EEE3D1]/55"
+                          aria-hidden="true"
+                        />
+                        <span>You</span>
+                      </>
                     ) : (
                       <>
                         <Bot
@@ -421,9 +436,17 @@ export default function IRAConversation({
 
                   <div className="min-w-0">
   {isUser ? (
-    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#EEE3D1] sm:text-base">
-      {message.content}
-    </p>
+    <div className="border-l-[1.5px] border-[#EEE3D1]/20 pl-5 sm:pl-6">
+      <p
+  className="whitespace-pre-wrap break-words select-none touch-callout-none text-[18px] leading-7 text-[#EEE3D1]"
+  style={{
+  WebkitUserSelect: "none",
+  userSelect: "none",
+}}
+>
+        {message.content}
+      </p>
+    </div>
   ) : (
     <>
       {/* V2 RESPONSE BLOCKS WITH LEGACY FALLBACK */}
@@ -623,13 +646,6 @@ export default function IRAConversation({
                     className={`
                       flex w-full justify-end gap-1.5 pr-1 pt-2
                       transition-opacity duration-150
-
-                      md:pointer-events-none
-                      md:opacity-0
-
-                      md:group-hover:pointer-events-auto
-                      md:group-hover:opacity-100
-
                       ${
                         activeActionsMessageId === message.id
                           ? "pointer-events-auto opacity-100"
