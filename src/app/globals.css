@@ -1000,3 +1000,29 @@ button:not(:disabled):hover {
 .ira-markdown h3 {
   color: #FFFFFF !important;
 }
+
+
+/* ==========================================
+   IRABRAIN TYPOGRAPHY SYSTEM V1
+========================================== */
+
+body {
+  font-family: var(--font-ira-body), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+nav {
+  font-family: var(--font-ira-display), sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-ira-mono), monospace;
+}

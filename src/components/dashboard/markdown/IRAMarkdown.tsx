@@ -15,6 +15,10 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
+import {
+  VisualCodeBlock,
+  isVisualLanguage,
+} from "../../brain/IraVisualBlock";
 
 interface IRAMarkdownProps {
   content: string;
@@ -249,20 +253,20 @@ const components: Components = {
     }
 
     return (
-      <p className="mb-4 text-[16px] leading-[1.75] text-[#EEE3D1]/65 last:mb-0">
+      <p className="mb-4 text-[18px] leading-[1.8] text-[#EEE3D1]/90 last:mb-0">
         {children}
       </p>
     );
   },
 
   ul: ({ children }) => (
-    <ul className="mb-4 ml-5 list-disc space-y-2.5 text-[16px] leading-[1.75] text-[#EEE3D1]/65 marker:text-[#EEE3D1]/35">
+    <ul className="mb-4 ml-5 list-disc space-y-3 text-[18px] leading-[1.8] text-[#EEE3D1]/90 marker:text-[#EEE3D1]/60">
       {children}
     </ul>
   ),
 
   ol: ({ children }) => (
-    <ol className="mb-4 ml-5 list-decimal space-y-2.5 text-[16px] leading-[1.75] text-[#EEE3D1]/65 marker:text-[#EEE3D1]/45 marker:font-semibold">
+    <ol className="mb-4 ml-5 list-decimal space-y-3 text-[18px] leading-[1.8] text-[#EEE3D1]/90 marker:text-[#EEE3D1]/70 marker:font-semibold">
       {children}
     </ol>
   ),
@@ -316,26 +320,53 @@ const components: Components = {
     </td>
   ),
 
-  code: ({ children, className }) => {
-    const match = /language-([\w+#.-]+)/.exec(className || "");
+  pre: ({ children }) => {
+    const child = Children.toArray(children)[0];
 
-    if (!match) {
-      return (
-        <code
-          className="rounded-md bg-[#EEE3D1]/[0.06] px-1.5 py-0.5 text-[13px] text-[#EEE3D1]"
-          style={MONO}
-        >
-          {children}
-        </code>
-      );
+    if (isValidElement<{ className?: string }>(child)) {
+      const className = child.props.className ?? "";
+
+      if (/language-(mermaid|chart)\\b/.test(className)) {
+        return <>{children}</>;
+      }
     }
 
     return (
-      <CodeBlock
-        lang={match[1]}
-        code={String(children).replace(/\n$/, "")}
+      <pre className="my-3 overflow-x-auto rounded-lg border border-[#EEE3D1]/10 bg-[#0f0f0e] p-4 text-sm">
+        {children}
+      </pre>
+    );
+  },
+
+  code: ({ children, className }) => {
+  const match = /language-([\w+#.-]+)/.exec(className || "");
+  const code = String(children).replace(/\n$/, "");
+
+  if (!match) {
+    return (
+      <code
+        className="rounded-md bg-[#EEE3D1]/[0.06] px-1.5 py-0.5 text-[13px] text-[#EEE3D1]"
+        style={MONO}
+      >
+        {children}
+      </code>
+    );
+  }
+
+  const lang = match[1];
+
+  if (isVisualLanguage(lang)) {
+    return (
+      <VisualCodeBlock
+        language={lang}
+        code={code}
+        streaming={false}
       />
     );
+  }
+
+  return <CodeBlock lang={lang} code={code} />;
+
   },
 };
 
@@ -343,7 +374,7 @@ const components: Components = {
 
 const streamingComponents: Components = {
   p: ({ children }) => (
-    <p className="mb-3 whitespace-pre-wrap break-words text-[16px] leading-[1.75] text-[#EEE3D1]/75">
+    <p className="mb-3 whitespace-pre-wrap break-words text-[18px] leading-[1.8] text-[#EEE3D1]/90">
       {children}
     </p>
   ),
@@ -365,13 +396,13 @@ const streamingComponents: Components = {
   ),
 
   ul: ({ children }) => (
-    <ul className="mb-3 ml-5 list-disc space-y-2 text-[#EEE3D1]/75 marker:text-[#EEE3D1]/35">
+    <ul className="mb-4 ml-5 list-disc space-y-3 text-[18px] leading-[1.8] text-[#EEE3D1]/90 marker:text-[#EEE3D1]/60">
       {children}
     </ul>
   ),
 
   ol: ({ children }) => (
-    <ol className="mb-3 ml-5 list-decimal space-y-2 text-[#EEE3D1]/75 marker:text-[#EEE3D1]/40">
+    <ol className="mb-4 ml-5 list-decimal space-y-3 text-[18px] leading-[1.8] text-[#EEE3D1]/90 marker:text-[#EEE3D1]/70 marker:font-semibold">
       {children}
     </ol>
   ),
@@ -401,15 +432,44 @@ const streamingComponents: Components = {
     </a>
   ),
 
-  pre: ({ children }) => (
-    <pre className="my-3 overflow-x-auto rounded-lg border border-[#EEE3D1]/10 bg-[#0f0f0e] p-4 text-sm">
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => {
+    const child = Children.toArray(children)[0];
 
-  code: ({ children }) => (
-    <code className="font-mono text-[13px] text-[#EEE3D1]">{children}</code>
-  ),
+    if (isValidElement<{ className?: string }>(child)) {
+      const className = child.props.className ?? "";
+
+      if (/language-(mermaid|chart)\\b/.test(className)) {
+        return <>{children}</>;
+      }
+    }
+
+    return (
+      <pre className="my-3 overflow-x-auto rounded-lg border border-[#EEE3D1]/10 bg-[#0f0f0e] p-4 text-sm">
+        {children}
+      </pre>
+    );
+  },
+
+  code: ({ children, className }) => {
+    const match = /language-([\\w+#.-]+)/.exec(className || "");
+    const code = String(children).replace(/\\n$/, "");
+
+    if (match && isVisualLanguage(match[1])) {
+      return (
+        <VisualCodeBlock
+          language={match[1]}
+          code={code}
+          streaming={true}
+        />
+      );
+    }
+
+    return (
+      <code className="font-mono text-[13px] text-[#EEE3D1]">
+        {children}
+      </code>
+    );
+  },
 };
 
 const MD = ({ children }: { children: string }) => (
